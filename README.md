@@ -1,8 +1,42 @@
-# promptevolve
+<p align="center">
+  <img src="docs/images/logo.png?raw=true" alt="promptevolve Logo" width="130" style="border-radius: 24px;" />
+</p>
 
-Autonomous evolutionary prompt compiler and few-shot optimizer in pure Go.
+<h1 align="center">promptevolve</h1>
+
+<p align="center">
+  Autonomous evolutionary prompt compiler and few-shot optimizer in pure Go
+</p>
+
+<p align="center">
+  <a href="https://github.com/alexandrmotologa/promptevolve/actions/workflows/ci.yml"><img src="https://github.com/alexandrmotologa/promptevolve/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.24+" />
+  <img src="https://img.shields.io/badge/Memory-%3C20MB%20RSS-10B981" alt="Memory < 20MB RSS" />
+  <img src="https://img.shields.io/badge/Gate-McNemar%20p%3C0.01-38BDF8" alt="McNemar p < 0.01" />
+  <img src="https://img.shields.io/badge/License-MIT-slate" alt="MIT License" />
+</p>
 
 `promptevolve` treats system prompts like compiled code. Given a baseline prompt, a JSONL validation dataset, and an evaluation metric, it runs a concurrent genetic optimization loop that refines instructions, bootstraps verified few-shot examples from clustered failures, strips redundant clauses, gates promotion with McNemar's paired statistical test (`p < 0.01`), and opens a GitHub Pull Request with the compiled YAML prompt and confusion matrix.
+
+## Demo
+
+<p align="center">
+  <img src="docs/images/promptevolve_demo.gif?raw=true" alt="promptevolve Cockpit Demo" width="900" />
+</p>
+
+## Screenshots
+
+| Phylogeny Tree & KPI Summary | Generation Fitness & Pareto Frontier |
+| :---: | :---: |
+| <img src="docs/images/cockpit_phylogeny.png?raw=true" alt="Prompt Phylogeny Tree" /> | <img src="docs/images/cockpit_charts.png?raw=true" alt="Fitness and Pareto Charts" /> |
+
+| Side-by-Side Diff Studio | McNemar Matrix & Holdout Traces |
+| :---: | :---: |
+| <img src="docs/images/cockpit_diff.png?raw=true" alt="Interactive Prompt Diff Studio" /> | <img src="docs/images/cockpit_matrix.png?raw=true" alt="McNemar Contingency and Traces" /> |
+
+| Live Prompt Playground | Mobile Responsive View (390px) |
+| :---: | :---: |
+| <img src="docs/images/cockpit_playground.png?raw=true" alt="Live Prompt Playground" /> | <img src="docs/images/cockpit_mobile.png?raw=true" alt="Mobile Responsive Cockpit" width="280" /> |
 
 ## Capabilities
 

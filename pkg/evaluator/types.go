@@ -176,6 +176,21 @@ func LoadJSONL(path string) ([]Example, error) {
 		if ex.ID == "" {
 			ex.ID = fmt.Sprintf("ex-%04d", len(examples)+1)
 		}
+		for k, v := range raw {
+			if s, ok := v.(string); ok {
+				switch k {
+				case "id", "input", "prompt", "query", "expected", "answer", "output", "regex", "label":
+					continue
+				default:
+					if ex.Variables == nil {
+						ex.Variables = make(map[string]string)
+					}
+					if _, exists := ex.Variables[k]; !exists {
+						ex.Variables[k] = s
+					}
+				}
+			}
+		}
 		examples = append(examples, ex)
 	}
 	if err := scanner.Err(); err != nil {

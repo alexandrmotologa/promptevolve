@@ -175,7 +175,7 @@
       }
       const prev = els.runSelect.value;
       els.runSelect.innerHTML = runs.map((r) =>
-        `<option value="${esc(r.file)}">${esc(r.run_id)} (${(r.accuracy_delta * 100 >= 0 ? "+" : "") + (r.accuracy_delta * 100).toFixed(1)}% | p=${Number(r.p_value).toFixed(4)})</option>`
+        `<option value="${esc(r.file)}">${esc(r.run_id)} (${(r.accuracy_delta * 100 >= 0 ? "+" : "") + (r.accuracy_delta * 100).toFixed(1)}%, p=${Number(r.p_value).toFixed(3)})</option>`
       ).join("");
       if (prev && runs.some((r) => r.file === prev)) {
         els.runSelect.value = prev;
@@ -320,21 +320,21 @@
     });
 
     const nodeW = 168;
-    const nodeH = 62;
-    const colGap = 220;
-    const rowGap = 86;
+    const nodeH = 58;
+    const colGap = 215;
+    const rowGap = 72;
     let maxRows = 1;
     byGen.forEach((list) => { if (list.length > maxRows) maxRows = list.length; });
 
     const svgW = Math.max(700, (maxGen + 1) * colGap + 60);
-    const svgH = Math.max(240, maxRows * rowGap + 60);
+    const svgH = Math.max(220, maxRows * rowGap + 48);
 
     for (let g = 0; g <= maxGen; g++) {
       const list = byGen.get(g) || [];
       list.forEach((ind, idx) => {
-        const x = 30 + g * colGap;
+        const x = 24 + g * colGap;
         const totalH = list.length * rowGap;
-        const startY = (svgH - totalH) / 2 + 12;
+        const startY = (svgH - totalH) / 2 + 16;
         const y = startY + idx * rowGap;
         pos.set(ind.candidate.id, { x, y, ind });
       });

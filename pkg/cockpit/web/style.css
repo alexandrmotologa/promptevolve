@@ -549,8 +549,13 @@ html, body {
 .mono-cell {
   font-family: var(--font-mono);
   font-size: 12px;
+  min-width: 140px;
   max-width: 260px;
   word-break: break-word;
+}
+
+.trace-table th {
+  white-space: nowrap;
 }
 
 .event-log {
@@ -596,8 +601,8 @@ html, body {
 }
 
 .run-select {
-  height: 30px;
-  max-width: 240px;
+  height: 34px;
+  max-width: 320px;
   background: var(--surface-elevated);
   color: var(--text);
   border: 1px solid var(--border);
@@ -605,6 +610,9 @@ html, body {
   padding: 0 10px;
   font-family: var(--font-mono);
   font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .form-grid {
@@ -710,9 +718,25 @@ html, body {
 
 @media (max-width: 560px) {
   .app-shell {
-    padding: 14px;
+    padding: 12px;
+  }
+  .topbar {
+    padding: 12px;
+  }
+  .run-select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .topbar-actions {
+    width: 100%;
   }
   .kpi-grid {
     grid-template-columns: 1fr;
+  }
+  .diff-selectors {
+    width: 100%;
+  }
+  .select-group, .select-group select {
+    width: 100%;
   }
 }
