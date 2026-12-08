@@ -1,0 +1,22 @@
+# Binaries and build outputs
+/promptevolve
+/promptevolve.exe
+/bin/
+/dist/
+*.exe
+*.test
+*.prof
+*.out
+
+# Run databases and temporary outputs
+/data/*.db
+/data/runs/
+*.run.json
+.env
+.env.*
+
+# IDE and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

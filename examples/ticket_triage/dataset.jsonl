@@ -1,0 +1,24 @@
+{"id":"ex-01","input":"Production API outage returning HTTP 502 for all checkout requests","expected":"{\"category\":\"technical\",\"priority\":\"high\"}"}
+{"id":"ex-02","input":"Duplicate invoice charge on corporate Visa card, urgent refund requested","expected":"{\"category\":\"billing\",\"priority\":\"high\"}"}
+{"id":"ex-03","input":"Account locked after changing 2FA authenticator phone","expected":"{\"category\":\"account\",\"priority\":\"medium\"}"}
+{"id":"ex-04","input":"Mobile iOS app crashes on startup after v4.2 update","expected":"{\"category\":\"technical\",\"priority\":\"high\"}"}
+{"id":"ex-05","input":"Quick question on how to download last month invoice PDF","expected":"{\"category\":\"billing\",\"priority\":\"low\"}"}
+{"id":"ex-06","input":"Subscription renewal payment failed with gateway timeout","expected":"{\"category\":\"billing\",\"priority\":\"high\"}"}
+{"id":"ex-07","input":"How to update team member password policy in workspace settings","expected":"{\"category\":\"account\",\"priority\":\"low\"}"}
+{"id":"ex-08","input":"Staging background worker shows intermittent Redis timeout","expected":"{\"category\":\"technical\",\"priority\":\"medium\"}"}
+{"id":"ex-09","input":"SSO SAML login redirects to 403 error for new hires","expected":"{\"category\":\"account\",\"priority\":\"medium\"}"}
+{"id":"ex-10","input":"Database primary node down in eu-central-1 region","expected":"{\"category\":\"technical\",\"priority\":\"high\"}"}
+{"id":"ex-11","input":"Typo in billing contact email address on monthly receipt","expected":"{\"category\":\"billing\",\"priority\":\"low\"}"}
+{"id":"ex-12","input":"Webhook delivery latency spiked above 30 seconds in production","expected":"{\"category\":\"technical\",\"priority\":\"medium\"}"}
+{"id":"ex-13","input":"Need to rotate expired API key for CI runner account","expected":"{\"category\":\"account\",\"priority\":\"medium\"}"}
+{"id":"ex-14","input":"Credit card charge declined even after updating billing details","expected":"{\"category\":\"billing\",\"priority\":\"high\"}"}
+{"id":"ex-15","input":"Minor UI typo in password reset confirmation email","expected":"{\"category\":\"account\",\"priority\":\"low\"}"}
+{"id":"ex-16","input":"Search index sync job stalled after schema migration","expected":"{\"category\":\"technical\",\"priority\":\"medium\"}"}
+{"id":"ex-17","input":"Invoice tax ID field missing on annual enterprise statement","expected":"{\"category\":\"billing\",\"priority\":\"medium\"}"}
+{"id":"ex-18","input":"Critical payment webhook signature verification failing for all tenants","expected":"{\"category\":\"technical\",\"priority\":\"high\"}"}
+{"id":"ex-19","input":"How to invite read-only auditor role to organization account","expected":"{\"category\":\"account\",\"priority\":\"low\"}"}
+{"id":"ex-20","input":"OAuth token refresh failing after password rotation","expected":"{\"category\":\"account\",\"priority\":\"high\"}"}
+{"id":"ex-21","input":"Refund status still pending five days after cancellation","expected":"{\"category\":\"billing\",\"priority\":\"medium\"}"}
+{"id":"ex-22","input":"Export CSV endpoint returns truncated rows over 10k records","expected":"{\"category\":\"technical\",\"priority\":\"medium\"}"}
+{"id":"ex-23","input":"Cannot sign in to dashboard after email domain migration","expected":"{\"category\":\"account\",\"priority\":\"high\"}"}
+{"id":"ex-24","input":"Question about annual vs monthly billing cycle proration","expected":"{\"category\":\"billing\",\"priority\":\"low\"}"}

@@ -1,0 +1,368 @@
+package evaluator
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"regexp"
+	"strings"
+
+	"github.com/alexandrmotologa/promptevolve/pkg/llm"
+	"github.com/alexandrmotologa/promptevolve/pkg/tokenizer"
+)
+
+// Metric scores an LLM output against an expected Example.
+type Metric interface {
+	Name() string
+	Score(ctx context.Context, ex Example, actual string) (score float64, passed bool, reason string)
+}
+
+// MetricConfig parameterizes construction of built-in evaluation metrics.
+type MetricConfig struct {
+	Kind        string
+	SchemaPath  string
+	Regex       string
+	Threshold   float64
+	Judge       llm.Provider
+	JudgeModel  string
+	CaseSensitive bool
+}
+
+// NewMetric constructs a Metric implementation from config.
+func NewMetric(cfg MetricConfig) (Metric, error) {
+	kind := strings.ToLower(strings.TrimSpace(cfg.Kind))
+	if kind == "" {
+		kind = "exact"
+	}
+	switch kind {
+	case "exact":
+		return &ExactMetric{CaseSensitive: cfg.CaseSensitive}, nil
+	case "regex":
+		var compiled *regexp.Regexp
+		if cfg.Regex != "" {
+			r, err := regexp.Compile(cfg.Regex)
+			if err != nil {
+				return nil, fmt.Errorf("compile regex %q: %w", cfg.Regex, err)
+			}
+			compiled = r
+		}
+		return &RegexMetric{DefaultPattern: compiled, CaseSensitive: cfg.CaseSensitive}, nil
+	case "json-schema", "schema":
+		var schemaBytes []byte
+		if cfg.SchemaPath != "" {
+			b, err := os.ReadFile(cfg.SchemaPath)
+			if err != nil {
+				return nil, fmt.Errorf("read schema %s: %w", cfg.SchemaPath, err)
+			}
+			schemaBytes = b
+		}
+		return &JSONSchemaMetric{SchemaBytes: schemaBytes}, nil
+	case "semantic", "cosine":
+		th := cfg.Threshold
+		if th <= 0 {
+			th = 0.65
+		}
+		return &SemanticMetric{Threshold: th}, nil
+	case "llm-judge", "judge":
+		if cfg.Judge == nil {
+			return nil, fmt.Errorf("llm-judge metric requires a configured LLM provider")
+		}
+		th := cfg.Threshold
+		if th <= 0 {
+			th = 0.70
+		}
+		return &LLMJudgeMetric{Provider: cfg.Judge, Model: cfg.JudgeModel, Threshold: th}, nil
+	default:
+		return nil, fmt.Errorf("unknown metric %q (supported: exact, regex, json-schema, semantic, llm-judge)", kind)
+	}
+}
+
+// ExactMetric compares normalized strings (trimmed, collapsed spaces, optional case sensitivity).
+type ExactMetric struct {
+	CaseSensitive bool
+}
+
+func (m *ExactMetric) Name() string { return "exact" }
+
+func (m *ExactMetric) Score(_ context.Context, ex Example, actual string) (float64, bool, string) {
+	exp := normalizeText(ex.Expected, m.CaseSensitive)
+	act := normalizeText(actual, m.CaseSensitive)
+	if exp == act {
+		return 1.0, true, ""
+	}
+	return 0.0, false, fmt.Sprintf("expected %q, got %q", ex.Expected, strings.TrimSpace(actual))
+}
+
+// RegexMetric extracts a regex capture group (or full match) and compares with expected.
+type RegexMetric struct {
+	DefaultPattern *regexp.Regexp
+	CaseSensitive  bool
+}
+
+func (m *RegexMetric) Name() string { return "regex" }
+
+func (m *RegexMetric) Score(_ context.Context, ex Example, actual string) (float64, bool, string) {
+	re := m.DefaultPattern
+	if ex.Regex != "" {
+		compiled, err := regexp.Compile(ex.Regex)
+		if err != nil {
+			return 0.0, false, fmt.Sprintf("invalid example regex %q: %v", ex.Regex, err)
+		}
+		re = compiled
+	}
+	if re == nil {
+		return 0.0, false, "no regex pattern configured"
+	}
+	matches := re.FindStringSubmatch(actual)
+	if len(matches) == 0 {
+		return 0.0, false, fmt.Sprintf("regex %q did not match output", re.String())
+	}
+	extracted := matches[0]
+	if len(matches) > 1 {
+		extracted = matches[1]
+	}
+	if normalizeText(extracted, m.CaseSensitive) == normalizeText(ex.Expected, m.CaseSensitive) {
+		return 1.0, true, ""
+	}
+	return 0.0, false, fmt.Sprintf("extracted %q != expected %q", extracted, ex.Expected)
+}
+
+// JSONSchemaMetric validates JSON structure against a JSON Schema and, when expected JSON
+// is provided, verifies expected field values match.
+type JSONSchemaMetric struct {
+	SchemaBytes []byte
+}
+
+func (m *JSONSchemaMetric) Name() string { return "json-schema" }
+
+func (m *JSONSchemaMetric) Score(_ context.Context, ex Example, actual string) (float64, bool, string) {
+	cleaned := ExtractJSON(actual)
+	if !json.Valid([]byte(cleaned)) {
+		return 0.0, false, "output is not valid JSON"
+	}
+	if len(m.SchemaBytes) > 0 {
+		ok, reason := ValidateJSONSchema(m.SchemaBytes, cleaned)
+		if !ok {
+			return 0.0, false, reason
+		}
+	}
+	if strings.TrimSpace(ex.Expected) == "" {
+		return 1.0, true, ""
+	}
+	var expObj, actObj any
+	if errExp := json.Unmarshal([]byte(ExtractJSON(ex.Expected)), &expObj); errExp == nil {
+		if errAct := json.Unmarshal([]byte(cleaned), &actObj); errAct == nil {
+			sim := jsonSubsetMatchScore(expObj, actObj)
+			passed := sim >= 0.999
+			if !passed {
+				return sim, false, fmt.Sprintf("schema valid, semantic field match %.2f < 1.00", sim)
+			}
+			return 1.0, true, ""
+		}
+	}
+	if normalizeText(cleaned, false) == normalizeText(ex.Expected, false) {
+		return 1.0, true, ""
+	}
+	return 0.25, false, "schema valid, content mismatch"
+}
+
+func jsonSubsetMatchScore(expected, actual any) float64 {
+	switch exp := expected.(type) {
+	case map[string]any:
+		act, ok := actual.(map[string]any)
+		if !ok || len(exp) == 0 {
+			if ok && len(exp) == 0 {
+				return 1.0
+			}
+			return 0.0
+		}
+		score := 0.0
+		for k, v := range exp {
+			if av, exists := act[k]; exists {
+				score += jsonSubsetMatchScore(v, av)
+			}
+		}
+		return score / float64(len(exp))
+	case []any:
+		act, ok := actual.([]any)
+		if !ok {
+			return 0.0
+		}
+		if len(exp) == 0 && len(act) == 0 {
+			return 1.0
+		}
+		if len(exp) != len(act) {
+			return 0.0
+		}
+		sum := 0.0
+		for i := range exp {
+			sum += jsonSubsetMatchScore(exp[i], act[i])
+		}
+		return sum / float64(len(exp))
+	case string:
+		act, ok := actual.(string)
+		if !ok {
+			return 0.0
+		}
+		if normalizeText(exp, false) == normalizeText(act, false) {
+			return 1.0
+		}
+		return 0.0
+	default:
+		if jsonValuesEqual(expected, actual) {
+			return 1.0
+		}
+		return 0.0
+	}
+}
+
+// SemanticMetric scores text similarity using pure-Go word + trigram cosine and Jaccard overlap.
+type SemanticMetric struct {
+	Threshold float64
+}
+
+func (m *SemanticMetric) Name() string { return "semantic" }
+
+func (m *SemanticMetric) Score(_ context.Context, ex Example, actual string) (float64, bool, string) {
+	sim := TextSimilarity(ex.Expected, actual)
+	passed := sim >= m.Threshold
+	reason := ""
+	if !passed {
+		reason = fmt.Sprintf("semantic similarity %.3f < %.3f", sim, m.Threshold)
+	}
+	return sim, passed, reason
+}
+
+// TextSimilarity computes blended word-frequency cosine and character 3-gram Jaccard similarity.
+func TextSimilarity(a, b string) float64 {
+	wa := tokenizer.NormalizeWords(a)
+	wb := tokenizer.NormalizeWords(b)
+	if len(wa) == 0 && len(wb) == 0 {
+		return 1.0
+	}
+	if len(wa) == 0 || len(wb) == 0 {
+		return 0.0
+	}
+	fa := freqMap(wa)
+	fb := freqMap(wb)
+	cos := cosineMap(fa, fb)
+	jac := trigramJaccard(strings.ToLower(a), strings.ToLower(b))
+	return 0.65*cos + 0.35*jac
+}
+
+// LLMJudgeMetric invokes a teacher/judge LLM to grade semantic equivalence on a 0..1 scale.
+type LLMJudgeMetric struct {
+	Provider  llm.Provider
+	Model     string
+	Threshold float64
+}
+
+func (m *LLMJudgeMetric) Name() string { return "llm-judge" }
+
+func (m *LLMJudgeMetric) Score(ctx context.Context, ex Example, actual string) (float64, bool, string) {
+	sys := `You are a strict evaluation judge. Compare the model output against the expected answer for the given input.
+Respond ONLY with JSON matching: {"score": <float 0.0 to 1.0>, "passed": <boolean>, "reason": "<short reason>"}`
+	usr := fmt.Sprintf("Input:\n%s\n\nExpected:\n%s\n\nActual:\n%s", ex.Input, ex.Expected, actual)
+
+	resp, err := m.Provider.Complete(ctx, llm.Request{
+		Model:        m.Model,
+		SystemPrompt: sys,
+		UserPrompt:   usr,
+		Temperature:  0.0,
+		MaxTokens:    200,
+		JSONMode:     true,
+	})
+	if err != nil {
+		return 0.0, false, fmt.Sprintf("judge error: %v", err)
+	}
+	var verdict struct {
+		Score  float64 `json:"score"`
+		Passed bool    `json:"passed"`
+		Reason string  `json:"reason"`
+	}
+	cleaned := ExtractJSON(resp.Content)
+	if err := json.Unmarshal([]byte(cleaned), &verdict); err != nil {
+		return 0.0, false, fmt.Sprintf("judge invalid json: %v", err)
+	}
+	if verdict.Score < 0 {
+		verdict.Score = 0
+	}
+	if verdict.Score > 1 {
+		verdict.Score = 1
+	}
+	passed := verdict.Passed && verdict.Score >= m.Threshold
+	return verdict.Score, passed, verdict.Reason
+}
+
+func normalizeText(s string, caseSensitive bool) string {
+	fields := strings.Fields(strings.TrimSpace(s))
+	joined := strings.Join(fields, " ")
+	if !caseSensitive {
+		return strings.ToLower(joined)
+	}
+	return joined
+}
+
+func freqMap(words []string) map[string]float64 {
+	m := make(map[string]float64, len(words))
+	for _, w := range words {
+		m[w]++
+	}
+	return m
+}
+
+func cosineMap(a, b map[string]float64) float64 {
+	var dot, na, nb float64
+	for k, va := range a {
+		na += va * va
+		if vb, ok := b[k]; ok {
+			dot += va * vb
+		}
+	}
+	for _, vb := range b {
+		nb += vb * vb
+	}
+	if na == 0 || nb == 0 {
+		return 0
+	}
+	return dot / (math.Sqrt(na) * math.Sqrt(nb))
+}
+
+func trigramJaccard(a, b string) float64 {
+	sa := charTrigrams(a)
+	sb := charTrigrams(b)
+	if len(sa) == 0 && len(sb) == 0 {
+		return 1.0
+	}
+	if len(sa) == 0 || len(sb) == 0 {
+		return 0.0
+	}
+	inter := 0
+	for k := range sa {
+		if _, ok := sb[k]; ok {
+			inter++
+		}
+	}
+	union := len(sa) + len(sb) - inter
+	if union == 0 {
+		return 0
+	}
+	return float64(inter) / float64(union)
+}
+
+func charTrigrams(s string) map[string]struct{} {
+	runes := []rune(strings.TrimSpace(s))
+	out := make(map[string]struct{})
+	if len(runes) < 3 {
+		if len(runes) > 0 {
+			out[string(runes)] = struct{}{}
+		}
+		return out
+	}
+	for i := 0; i <= len(runes)-3; i++ {
+		out[string(runes[i:i+3])] = struct{}{}
+	}
+	return out
+}

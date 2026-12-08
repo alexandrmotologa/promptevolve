@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>promptevolve Cockpit</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">PE</div>
+        <div class="brand-title">
+          <h1>promptevolve</h1>
+          <span class="subtitle">Evolutionary Prompt Compiler Studio</span>
+        </div>
+        <span id="run-id-badge" class="pill pill-muted">No run loaded</span>
+        <span id="status-badge" class="pill pill-idle">Idle</span>
+        <span id="heap-badge" class="pill pill-mono">Heap -- MB</span>
+      </div>
+      <div class="topbar-actions">
+        <label class="btn btn-secondary" for="upload-run-input">Load Run JSON</label>
+        <input id="upload-run-input" type="file" accept=".json" hidden>
+        <a id="export-yaml-btn" class="btn btn-primary" href="/api/export.yaml" download>Export YAML</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Optimization Summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Holdout Accuracy</span>
+        <div class="kpi-value" id="kpi-accuracy">--</div>
+        <span class="kpi-sub" id="kpi-accuracy-sub">Waiting for holdout results</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Prompt Tokens</span>
+        <div class="kpi-value" id="kpi-tokens">--</div>
+        <span class="kpi-sub" id="kpi-tokens-sub">Baseline vs evolved length</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">McNemar Gate (p &lt; 0.01)</span>
+        <div class="kpi-value" id="kpi-mcnemar">--</div>
+        <span class="kpi-sub" id="kpi-mcnemar-sub">Paired significance test</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">API Usage &amp; Cache</span>
+        <div class="kpi-value" id="kpi-usage">--</div>
+        <span class="kpi-sub" id="kpi-usage-sub">Requests, hits, estimated spend</span>
+      </article>
+    </section>
+
+    <nav class="tab-bar" role="tablist" aria-label="Cockpit Views">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">Phylogeny &amp; Fitness</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="diff">Diff Studio</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="matrix">Confusion &amp; Traces</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="events">Live Event Stream</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: PHYLOGENY & FITNESS -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="overview-grid">
+          <div class="panel panel-wide">
+            <div class="panel-header">
+              <div>
+                <h2>Prompt Phylogeny Tree</h2>
+                <p class="panel-desc">Click any node to inspect its prompt, few-shot demonstrations, and validation score.</p>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><i class="dot dot-base"></i>Baseline</span>
+                <span class="legend-item"><i class="dot dot-pareto"></i>Pareto</span>
+                <span class="legend-item"><i class="dot dot-win"></i>Winner</span>
+              </div>
+            </div>
+            <div id="phylogeny-container" class="svg-scroll">
+              <div class="empty-state">Load an evolution run JSON or start <code>promptevolve optimize --cockpit</code>.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Generation Fitness Trajectory</h2>
+                <p class="panel-desc">Best fitness, validation accuracy, and mean prompt tokens per generation.</p>
+              </div>
+            </div>
+            <div id="fitness-chart-container" class="chart-box">
+              <div class="empty-state">No generation data yet.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Pareto Frontier (Accuracy vs Tokens)</h2>
+                <p class="panel-desc">Non-dominated candidates maximizing accuracy at minimum token cost.</p>
+              </div>
+            </div>
+            <div id="pareto-chart-container" class="chart-box">
+              <div class="empty-state">No candidate points yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel inspector-panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="inspector-title">Candidate Inspector</h2>
+              <p class="panel-desc" id="inspector-meta">Select a node in the phylogeny tree to inspect its compiled prompt.</p>
+            </div>
+            <div class="inspector-badges" id="inspector-badges"></div>
+          </div>
+          <div class="inspector-body">
+            <div>
+              <h3>System Prompt</h3>
+              <pre id="inspector-prompt" class="code-block">No candidate selected.</pre>
+            </div>
+            <div>
+              <h3>Bootstrapped Few-Shot Examples</h3>
+              <div id="inspector-fewshots" class="fewshots-list">None</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DIFF STUDIO -->
+      <section id="tab-diff" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header diff-controls">
+            <div>
+              <h2>Interactive Prompt Diff</h2>
+              <p class="panel-desc">Compare any two evolutionary variants line by line.</p>
+            </div>
+            <div class="diff-selectors">
+              <label class="select-group">
+                <span>Left</span>
+                <select id="diff-left"></select>
+              </label>
+              <label class="select-group">
+                <span>Right</span>
+                <select id="diff-right"></select>
+              </label>
+              <button id="diff-swap-btn" class="btn btn-secondary" type="button">Swap</button>
+            </div>
+          </div>
+          <div id="diff-meta" class="diff-meta-bar"></div>
+          <div id="diff-output" class="diff-grid">
+            <div class="empty-state">Select two candidates to render diff.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CONFUSION MATRIX & SAMPLE TRACES -->
+      <section id="tab-matrix" class="tab-panel">
+        <div class="matrix-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>McNemar Contingency Table</h2>
+                <p class="panel-desc">Paired holdout agreement between baseline and evolved prompt.</p>
+              </div>
+            </div>
+            <div id="mcnemar-table-container">
+              <div class="empty-state">No McNemar data available.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Holdout Confusion Matrix</h2>
+                <p class="panel-desc">Precision, recall, F1, and per-class distribution on untouched holdout items.</p>
+              </div>
+            </div>
+            <div id="confusion-table-container">
+              <div class="empty-state">No confusion matrix available.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Holdout Sample Trace Comparison</h2>
+              <p class="panel-desc">Inspect exact gains, regressions, and remaining failures per test item.</p>
+            </div>
+            <div class="filter-group" role="group" aria-label="Filter traces">
+              <button class="filter-btn active" data-filter="all" type="button">All</button>
+              <button class="filter-btn" data-filter="gain" type="button">Gains (n01)</button>
+              <button class="filter-btn" data-filter="regression" type="button">Regressions (n10)</button>
+              <button class="filter-btn" data-filter="fail" type="button">Remaining Fails</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="trace-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Input</th>
+                  <th>Expected</th>
+                  <th>Baseline Output</th>
+                  <th>Evolved Output</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="trace-tbody">
+                <tr><td colspan="6" class="empty-cell">No holdout traces available.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LIVE EVENT STREAM -->
+      <section id="tab-events" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Live SSE Event Stream</h2>
+              <p class="panel-desc">Real-time mutation, evaluation, pruning, and significance gate events.</p>
+            </div>
+            <span id="sse-indicator" class="pill pill-muted">Connecting...</span>
+          </div>
+          <div id="event-log" class="event-log">
+            <div class="empty-state">Awaiting events...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
