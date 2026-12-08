@@ -160,3 +160,76 @@ func Shingle(text string, k int) []string {
 	}
 	return out
 }
+
+var placeholderRe = regexp.MustCompile(`\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}`)
+
+// ExtractPlaceholders returns sorted unique {{var}} template placeholders found in text.
+func ExtractPlaceholders(text string) []string {
+	matches := placeholderRe.FindAllStringSubmatch(text, -1)
+	if len(matches) == 0 {
+		return nil
+	}
+	seen := make(map[string]struct{}, len(matches))
+	out := make([]string, 0, len(matches))
+	for _, m := range matches {
+		if len(m) < 2 {
+			continue
+		}
+		name := m[1]
+		if _, ok := seen[name]; !ok {
+			seen[name] = struct{}{}
+			out = append(out, name)
+		}
+	}
+	// Deterministic insertion order is sufficient; sort for canonical equality checks.
+	for i := 1; i < len(out); i++ {
+		for j := i; j > 0 && out[j] < out[j-1]; j-- {
+			out[j], out[j-1] = out[j-1], out[j]
+		}
+	}
+	return out
+}
+
+// ValidatePlaceholders ensures every {{var}} placeholder in baseline survives in candidate.
+func ValidatePlaceholders(baseline, candidate string) error {
+	req := ExtractPlaceholders(baseline)
+	if len(req) == 0 {
+		return nil
+	}
+	candSet := make(map[string]struct{})
+	for _, p := range ExtractPlaceholders(candidate) {
+		candSet[p] = struct{}{}
+	}
+	for _, r := range req {
+		if _, ok := candSet[r]; !ok {
+			return &MissingPlaceholderError{Name: r}
+		}
+	}
+	return nil
+}
+
+// MissingPlaceholderError reports a dropped template variable after mutation.
+type MissingPlaceholderError struct {
+	Name string
+}
+
+func (e *MissingPlaceholderError) Error() string {
+	return "mutation dropped required template placeholder {{" + e.Name + "}}"
+}
+
+// RenderTemplate substitutes {{key}} placeholders from vars while leaving unmatched placeholders intact.
+func RenderTemplate(tmpl string, vars map[string]string) string {
+	if len(vars) == 0 {
+		return tmpl
+	}
+	return placeholderRe.ReplaceAllStringFunc(tmpl, func(raw string) string {
+		m := placeholderRe.FindStringSubmatch(raw)
+		if len(m) < 2 {
+			return raw
+		}
+		if val, ok := vars[m[1]]; ok {
+			return val
+		}
+		return raw
+	})
+}

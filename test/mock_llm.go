@@ -83,6 +83,15 @@ func (m *MockOpenAIServer) respond(sys, usr string) string {
 		return `{"score": 1.0, "passed": true, "reason": "exact semantic match"}`
 	}
 
+	// 1b. Synthetic dataset generator
+	if strings.Contains(lowSys, "evaluation dataset engineer") {
+		return `[
+			{"input":"Checkout API throws 504 gateway error during flash sale","expected":"{\"category\":\"technical\",\"priority\":\"high\"}","label":"technical"},
+			{"input":"Duplicate VAT charge appeared on March invoice","expected":"{\"category\":\"billing\",\"priority\":\"medium\"}","label":"billing"},
+			{"input":"Need to unlock admin account after SSO certificate expiry","expected":"{\"category\":\"account\",\"priority\":\"high\"}","label":"account"}
+		]`
+	}
+
 	// 2. Few-shot teacher reasoning synthesizer
 	if strings.Contains(lowSys, "you are a prompt teacher") {
 		expected := extractSection(usr, "Expected Output:", "Prior Failed Output:")

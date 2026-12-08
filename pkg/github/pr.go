@@ -52,6 +52,10 @@ func CreatePullRequest(ctx context.Context, opts PROptions, res evolve.Evolution
 		return PRResult{}, fmt.Errorf("statistical gate rejected PR: McNemar p=%.6f >= alpha=%.2f (delta=%.2f%%)",
 			res.McNemar.PValue, res.McNemar.Alpha, res.McNemar.DeltaAcc*100)
 	}
+	if opts.RequireGate && (res.SLAGate.InvariantsTotal > 0 || res.SLAGate.MaxP95Ms > 0 || res.SLAGate.MaxCostUSD > 0) && !res.SLAGate.PassedAll {
+		return PRResult{}, fmt.Errorf("SLA/invariant gate rejected PR (invariants_ok=%t latency_ok=%t cost_ok=%t)",
+			res.SLAGate.InvariantsOK, res.SLAGate.LatencyOK, res.SLAGate.CostOK)
+	}
 
 	targetArtifact := opts.ArtifactPath
 	if opts.WorkDir != "" && !isAbsPath(targetArtifact) {

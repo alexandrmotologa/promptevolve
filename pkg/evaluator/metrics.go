@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/alexandrmotologa/promptevolve/pkg/llm"
@@ -75,8 +76,106 @@ func NewMetric(cfg MetricConfig) (Metric, error) {
 		}
 		return &LLMJudgeMetric{Provider: cfg.Judge, Model: cfg.JudgeModel, Threshold: th}, nil
 	default:
-		return nil, fmt.Errorf("unknown metric %q (supported: exact, regex, json-schema, semantic, llm-judge)", kind)
+		if strings.HasPrefix(kind, "composite:") {
+			return parseCompositeMetric(strings.TrimPrefix(kind, "composite:"), cfg)
+		}
+		return nil, fmt.Errorf("unknown metric %q (supported: exact, regex, json-schema, semantic, llm-judge, composite:<spec>)", kind)
 	}
+}
+
+// CompositeComponent defines one sub-metric inside a CompositeMetric.
+type CompositeComponent struct {
+	Metric   Metric
+	Weight   float64
+	HardGate bool
+}
+
+// CompositeMetric combines multiple metrics with weighted averaging and hard-gate short-circuiting.
+// Example spec: "json-schema=0.5!,semantic=0.5" where "!" stops downstream metrics if that component fails.
+type CompositeMetric struct {
+	Components []CompositeComponent
+	Threshold  float64
+}
+
+func (m *CompositeMetric) Name() string { return "composite" }
+
+func (m *CompositeMetric) Score(ctx context.Context, ex Example, actual string) (float64, bool, string) {
+	if len(m.Components) == 0 {
+		return 0.0, false, "empty composite metric"
+	}
+	totalWeight := 0.0
+	weightedScore := 0.0
+	var reasons []string
+	allGatesPassed := true
+
+	for _, c := range m.Components {
+		s, passed, reason := c.Metric.Score(ctx, ex, actual)
+		if c.HardGate && !passed {
+			return 0.0, false, fmt.Sprintf("hard gate %s failed: %s", c.Metric.Name(), reason)
+		}
+		if !passed {
+			allGatesPassed = false
+			if reason != "" {
+				reasons = append(reasons, fmt.Sprintf("%s: %s", c.Metric.Name(), reason))
+			}
+		}
+		weightedScore += s * c.Weight
+		totalWeight += c.Weight
+	}
+	if totalWeight <= 0 {
+		totalWeight = 1.0
+	}
+	finalScore := weightedScore / totalWeight
+	th := m.Threshold
+	if th <= 0 {
+		th = 0.70
+	}
+	passed := allGatesPassed || finalScore >= th
+	return finalScore, passed, strings.Join(reasons, "; ")
+}
+
+func parseCompositeMetric(spec string, baseCfg MetricConfig) (*CompositeMetric, error) {
+	parts := strings.Split(spec, ",")
+	var comps []CompositeComponent
+	for _, raw := range parts {
+		part := strings.TrimSpace(raw)
+		if part == "" {
+			continue
+		}
+		hardGate := strings.HasSuffix(part, "!")
+		part = strings.TrimSuffix(part, "!")
+
+		kind := part
+		weight := 1.0
+		if eqIdx := strings.IndexByte(part, '='); eqIdx >= 0 {
+			kind = strings.TrimSpace(part[:eqIdx])
+			wStr := strings.TrimSpace(part[eqIdx+1:])
+			w, err := strconv.ParseFloat(wStr, 64)
+			if err != nil || w <= 0 {
+				return nil, fmt.Errorf("invalid composite weight %q in %q", wStr, raw)
+			}
+			weight = w
+		}
+		subCfg := baseCfg
+		subCfg.Kind = kind
+		subMetric, err := NewMetric(subCfg)
+		if err != nil {
+			return nil, fmt.Errorf("composite sub-metric %q: %w", kind, err)
+		}
+		comps = append(comps, CompositeComponent{
+			Metric:   subMetric,
+			Weight:   weight,
+			HardGate: hardGate,
+		})
+	}
+	if len(comps) == 0 {
+		return nil, fmt.Errorf("composite metric requires at least one sub-metric")
+	}
+	th := baseCfg.Threshold
+	if th <= 0 {
+		th = 0.70
+	}
+	return &CompositeMetric{Components: comps, Threshold: th}, nil
 }
 
 // ExactMetric compares normalized strings (trimmed, collapsed spaces, optional case sensitivity).

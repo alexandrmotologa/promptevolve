@@ -2,6 +2,8 @@ package evaluator
 
 import (
 	"context"
+	"math"
+	"sort"
 	"strings"
 	"sync"
 
@@ -10,14 +12,21 @@ import (
 
 // RunnerConfig controls concurrent evaluation and fitness computation.
 type RunnerConfig struct {
-	Workers      int
-	Model        string
-	Temperature  float64
-	MaxTokens    int
-	JSONMode     bool
-	Lambda       float64 // Token length penalty weight (default 0.05)
-	TokenBudget  int     // Reference prompt token budget for normalization (default 512)
-	KeepResults  bool
+	Workers     int
+	Model       string
+	Temperature float64
+	MaxTokens   int
+	JSONMode    bool
+	Lambda      float64 // Token length penalty weight (default 0.05)
+	TokenBudget int     // Reference prompt token budget for normalization (default 512)
+	KeepResults bool
+}
+
+// EvalOptions controls per-call optimization behaviors such as two-stage early-futility pruning.
+type EvalOptions struct {
+	EarlyStop        bool
+	MinTargetFitness float64
+	ProbeFraction    float64 // Default 0.35
 }
 
 // Runner executes parallel batch evaluations of PromptCandidates across datasets.
@@ -46,21 +55,150 @@ func NewRunner(provider llm.Provider, metric Metric, cfg RunnerConfig) *Runner {
 
 // Evaluate evaluates one PromptCandidate concurrently over all examples in a split.
 func (r *Runner) Evaluate(ctx context.Context, splitName string, cand PromptCandidate, examples []Example) EvalReport {
+	return r.EvaluateWithOptions(ctx, splitName, cand, examples, EvalOptions{})
+}
+
+// EvaluateWithOptions runs parallel evaluation with optional two-stage Wilson upper-bound early-futility pruning.
+func (r *Runner) EvaluateWithOptions(
+	ctx context.Context,
+	splitName string,
+	cand PromptCandidate,
+	examples []Example,
+	opts EvalOptions,
+) EvalReport {
 	n := len(examples)
 	results := make([]SampleResult, n)
 	passVec := make([]bool, n)
 
-	systemPrompt := cand.Render()
+	tokens := cand.TokenCount()
+	penalty := r.cfg.Lambda * (float64(tokens) / float64(r.cfg.TokenBudget))
+
+	if n == 0 {
+		return EvalReport{
+			CandidateID:      cand.ID,
+			Split:            splitName,
+			PromptTokens:     tokens,
+			Fitness:          -penalty,
+			InvariantsPassed: true,
+		}
+	}
+
+	probeN := n
+	if opts.EarlyStop && n >= 12 {
+		frac := opts.ProbeFraction
+		if frac <= 0 || frac >= 1 {
+			frac = 0.35
+		}
+		probeN = int(math.Ceil(float64(n) * frac))
+		if probeN < 4 {
+			probeN = 4
+		}
+		if probeN > n {
+			probeN = n
+		}
+	}
+
+	r.evalRange(ctx, cand, examples, 0, probeN, results, passVec)
+	evaluated := probeN
+	earlyStopped := false
+
+	if probeN < n && opts.EarlyStop {
+		probePass := 0
+		for i := 0; i < probeN; i++ {
+			if passVec[i] {
+				probePass++
+			}
+		}
+		// Wilson score 99% upper bound (z = 2.576) prevents premature elimination from sampling noise.
+		upperAcc := wilsonUpperBound(probePass, probeN, 2.576)
+		if upperAcc-penalty < opts.MinTargetFitness {
+			earlyStopped = true
+		} else {
+			r.evalRange(ctx, cand, examples, probeN, n, results, passVec)
+			evaluated = n
+		}
+	}
+
+	passedCount := 0
+	sumScore := 0.0
+	sumLat := int64(0)
+	var sumPromptTok, sumCompTok int64
+	latencies := make([]float64, 0, evaluated)
+
+	for i := 0; i < evaluated; i++ {
+		res := results[i]
+		if res.Passed {
+			passedCount++
+		}
+		sumScore += res.Score
+		sumLat += res.LatencyMs
+		sumPromptTok += int64(res.PromptTokens)
+		sumCompTok += int64(res.CompletionTokens)
+		latencies = append(latencies, float64(res.LatencyMs))
+	}
+
+	acc := float64(passedCount) / float64(evaluated)
+	meanScore := sumScore / float64(evaluated)
+	avgLat := float64(sumLat) / float64(evaluated)
+	p50, p95, p99 := computeLatencyPercentiles(latencies)
+
+	fitness := acc - penalty
+	if earlyStopped {
+		// Penalize early-aborted candidates so they cannot outrank full evaluations.
+		fitness -= 1.0
+	}
+
+	cm := BuildConfusionMatrix(examples[:evaluated], results[:evaluated])
+	report := EvalReport{
+		CandidateID:           cand.ID,
+		Split:                 splitName,
+		Total:                 n,
+		EvaluatedCount:        evaluated,
+		PassedCount:           passedCount,
+		Accuracy:              acc,
+		MeanScore:             meanScore,
+		PromptTokens:          tokens,
+		Fitness:               fitness,
+		AvgLatencyMs:          avgLat,
+		P50LatencyMs:          p50,
+		P95LatencyMs:          p95,
+		P99LatencyMs:          p99,
+		TotalPromptTokens:     sumPromptTok,
+		TotalCompletionTokens: sumCompTok,
+		EstimatedCostUSD:      llm.EstimateCostUSD(r.cfg.Model, sumPromptTok, sumCompTok),
+		EarlyStopped:          earlyStopped,
+		InvariantsPassed:      true,
+		PassVector:            passVec[:evaluated],
+		Confusion:             cm,
+	}
+	if r.cfg.KeepResults {
+		report.Results = results[:evaluated]
+	}
+	return report
+}
+
+func (r *Runner) evalRange(
+	ctx context.Context,
+	cand PromptCandidate,
+	examples []Example,
+	start, end int,
+	results []SampleResult,
+	passVec []bool,
+) {
+	count := end - start
+	if count <= 0 {
+		return
+	}
 	workers := r.cfg.Workers
-	if workers > n && n > 0 {
-		workers = n
+	if workers > count {
+		workers = count
 	}
 	if workers < 1 {
 		workers = 1
 	}
 
-	jobs := make(chan int, n)
-	for i := 0; i < n; i++ {
+	jobs := make(chan int, count)
+	for i := start; i < end; i++ {
 		jobs <- i
 	}
 	close(jobs)
@@ -72,10 +210,11 @@ func (r *Runner) Evaluate(ctx context.Context, splitName string, cand PromptCand
 			defer wg.Done()
 			for idx := range jobs {
 				ex := examples[idx]
+				sysPrompt, userPrompt := cand.RenderForExample(ex)
 				resp, err := r.provider.Complete(ctx, llm.Request{
 					Model:        r.cfg.Model,
-					SystemPrompt: systemPrompt,
-					UserPrompt:   ex.Input,
+					SystemPrompt: sysPrompt,
+					UserPrompt:   userPrompt,
 					Temperature:  r.cfg.Temperature,
 					MaxTokens:    r.cfg.MaxTokens,
 					JSONMode:     r.cfg.JSONMode,
@@ -83,7 +222,7 @@ func (r *Runner) Evaluate(ctx context.Context, splitName string, cand PromptCand
 				if err != nil {
 					results[idx] = SampleResult{
 						ExampleID: ex.ID,
-						Input:     ex.Input,
+						Input:     userPrompt,
 						Expected:  ex.Expected,
 						Passed:    false,
 						Score:     0.0,
@@ -95,63 +234,62 @@ func (r *Runner) Evaluate(ctx context.Context, splitName string, cand PromptCand
 				score, passed, reason := r.metric.Score(ctx, ex, resp.Content)
 				passVec[idx] = passed
 				results[idx] = SampleResult{
-					ExampleID: ex.ID,
-					Input:     ex.Input,
-					Expected:  ex.Expected,
-					Actual:    resp.Content,
-					Score:     score,
-					Passed:    passed,
-					Reason:    reason,
-					LatencyMs: resp.LatencyMs,
+					ExampleID:        ex.ID,
+					Input:            userPrompt,
+					Expected:         ex.Expected,
+					Actual:           resp.Content,
+					Score:            score,
+					Passed:           passed,
+					Reason:           reason,
+					LatencyMs:        resp.LatencyMs,
+					PromptTokens:     resp.PromptTokens,
+					CompletionTokens: resp.CompletionTokens,
 				}
 			}
 		}()
 	}
 	wg.Wait()
+}
 
-	passedCount := 0
-	sumScore := 0.0
-	sumLat := int64(0)
-	for _, res := range results {
-		if res.Passed {
-			passedCount++
-		}
-		sumScore += res.Score
-		sumLat += res.LatencyMs
+func wilsonUpperBound(successes, n int, z float64) float64 {
+	if n == 0 {
+		return 1.0
 	}
-
-	acc := 0.0
-	meanScore := 0.0
-	avgLat := 0.0
-	if n > 0 {
-		acc = float64(passedCount) / float64(n)
-		meanScore = sumScore / float64(n)
-		avgLat = float64(sumLat) / float64(n)
+	p := float64(successes) / float64(n)
+	nf := float64(n)
+	z2 := z * z
+	denom := 1.0 + z2/nf
+	center := p + z2/(2.0*nf)
+	rad := z * math.Sqrt((p*(1.0-p)+z2/(4.0*nf))/nf)
+	u := (center + rad) / denom
+	if u > 1.0 {
+		return 1.0
 	}
+	return u
+}
 
-	tokens := cand.TokenCount()
-	penalty := r.cfg.Lambda * (float64(tokens) / float64(r.cfg.TokenBudget))
-	fitness := acc - penalty
-
-	cm := BuildConfusionMatrix(examples, results)
-
-	report := EvalReport{
-		CandidateID:  cand.ID,
-		Split:        splitName,
-		Total:        n,
-		PassedCount:  passedCount,
-		Accuracy:     acc,
-		MeanScore:    meanScore,
-		PromptTokens: tokens,
-		Fitness:      fitness,
-		AvgLatencyMs: avgLat,
-		PassVector:   passVec,
-		Confusion:    cm,
+func computeLatencyPercentiles(latencies []float64) (p50, p95, p99 float64) {
+	if len(latencies) == 0 {
+		return 0, 0, 0
 	}
-	if r.cfg.KeepResults {
-		report.Results = results
+	sorted := make([]float64, len(latencies))
+	copy(sorted, latencies)
+	sort.Float64s(sorted)
+	return percentile(sorted, 0.50), percentile(sorted, 0.95), percentile(sorted, 0.99)
+}
+
+func percentile(sorted []float64, q float64) float64 {
+	if len(sorted) == 0 {
+		return 0
 	}
-	return report
+	idx := int(math.Ceil(q*float64(len(sorted)))) - 1
+	if idx < 0 {
+		idx = 0
+	}
+	if idx >= len(sorted) {
+		idx = len(sorted) - 1
+	}
+	return sorted[idx]
 }
 
 // BuildConfusionMatrix computes binary pass/fail precision/recall/F1 and class-level counts

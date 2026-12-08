@@ -9,9 +9,10 @@
   };
 
   const els = {
-    runBadge: document.getElementById("run-id-badge"),
+    runSelect: document.getElementById("run-select"),
     statusBadge: document.getElementById("status-badge"),
     heapBadge: document.getElementById("heap-badge"),
+    openLauncherBtn: document.getElementById("open-launcher-btn"),
     kpiAcc: document.getElementById("kpi-accuracy"),
     kpiAccSub: document.getElementById("kpi-accuracy-sub"),
     kpiTok: document.getElementById("kpi-tokens"),
@@ -23,6 +24,8 @@
     phylogeny: document.getElementById("phylogeny-container"),
     fitnessChart: document.getElementById("fitness-chart-container"),
     paretoChart: document.getElementById("pareto-chart-container"),
+    crossMatrixPanel: document.getElementById("cross-matrix-panel"),
+    crossMatrixTable: document.getElementById("cross-matrix-table"),
     inspTitle: document.getElementById("inspector-title"),
     inspMeta: document.getElementById("inspector-meta"),
     inspBadges: document.getElementById("inspector-badges"),
@@ -39,7 +42,37 @@
     eventLog: document.getElementById("event-log"),
     sseIndicator: document.getElementById("sse-indicator"),
     uploadInput: document.getElementById("upload-run-input"),
-    exportBtn: document.getElementById("export-yaml-btn")
+    // Playground
+    pgCandidate: document.getElementById("pg-candidate"),
+    pgProvider: document.getElementById("pg-provider"),
+    pgModel: document.getElementById("pg-model"),
+    pgBaseURL: document.getElementById("pg-baseurl"),
+    pgAPIKey: document.getElementById("pg-apikey"),
+    pgMetric: document.getElementById("pg-metric"),
+    pgInput: document.getElementById("pg-input"),
+    pgExpected: document.getElementById("pg-expected"),
+    pgRunBtn: document.getElementById("pg-run-btn"),
+    pgErr: document.getElementById("pg-error"),
+    pgBaseMeta: document.getElementById("pg-base-meta"),
+    pgBaseOut: document.getElementById("pg-base-out"),
+    pgCandMeta: document.getElementById("pg-cand-meta"),
+    pgCandOut: document.getElementById("pg-cand-out"),
+    // Launcher
+    lnProvider: document.getElementById("ln-provider"),
+    lnModel: document.getElementById("ln-model"),
+    lnBaseURL: document.getElementById("ln-baseurl"),
+    lnAPIKey: document.getElementById("ln-apikey"),
+    lnMetric: document.getElementById("ln-metric"),
+    lnGens: document.getElementById("ln-gens"),
+    lnPop: document.getElementById("ln-pop"),
+    lnPrompt: document.getElementById("ln-prompt"),
+    lnSchema: document.getElementById("ln-schema"),
+    lnDataset: document.getElementById("ln-dataset"),
+    lnEarlyStop: document.getElementById("ln-earlystop"),
+    lnPrune: document.getElementById("ln-prune"),
+    lnStartBtn: document.getElementById("launch-start-btn"),
+    lnStopBtn: document.getElementById("launch-stop-btn"),
+    lnStatus: document.getElementById("ln-status")
   };
 
   function esc(str) {
@@ -60,21 +93,22 @@
     return ind.train_report || {};
   }
 
-  // Tab switching
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-      });
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  function activateTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const match = b.dataset.tab === tabName;
+      b.classList.toggle("active", match);
+      b.setAttribute("aria-selected", match ? "true" : "false");
     });
-  });
+    document.querySelectorAll(".tab-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === "tab-" + tabName);
+    });
+  }
 
-  // Trace filter buttons
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+  });
+  els.openLauncherBtn.addEventListener("click", () => activateTab("launcher"));
+
   document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
@@ -84,7 +118,6 @@
     });
   });
 
-  // Upload run JSON
   els.uploadInput.addEventListener("change", async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -95,6 +128,21 @@
       body: text
     });
     if (resp.ok) {
+      state.selectedID = null;
+      await fetchSnapshot();
+    }
+  });
+
+  els.runSelect.addEventListener("change", async () => {
+    const file = els.runSelect.value;
+    if (!file) return;
+    const resp = await fetch("/api/runs/select", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ file })
+    });
+    if (resp.ok) {
+      state.selectedID = null;
       await fetchSnapshot();
     }
   });
@@ -108,13 +156,40 @@
     loadDiff();
   });
 
+  els.pgRunBtn.addEventListener("click", runPlayground);
+  els.lnStartBtn.addEventListener("click", startLauncherSweep);
+  els.lnStopBtn.addEventListener("click", async () => {
+    await fetch("/api/optimize/stop", { method: "POST" });
+  });
+
+  async function refreshRunsList() {
+    try {
+      const resp = await fetch("/api/runs");
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const runs = data.runs || [];
+      if (runs.length === 0) {
+        const curID = state.snapshot && state.snapshot.result ? state.snapshot.result.run_id : "";
+        els.runSelect.innerHTML = `<option value="">${esc(curID || "No saved runs")}</option>`;
+        return;
+      }
+      const prev = els.runSelect.value;
+      els.runSelect.innerHTML = runs.map((r) =>
+        `<option value="${esc(r.file)}">${esc(r.run_id)} (${(r.accuracy_delta * 100 >= 0 ? "+" : "") + (r.accuracy_delta * 100).toFixed(1)}% | p=${Number(r.p_value).toFixed(4)})</option>`
+      ).join("");
+      if (prev && runs.some((r) => r.file === prev)) {
+        els.runSelect.value = prev;
+      }
+    } catch (_) { /* ignore */ }
+  }
+
   async function refreshHealth() {
     try {
       const res = await fetch("/api/health");
       if (!res.ok) return;
       const data = await res.json();
       els.heapBadge.textContent = `Heap ${Number(data.heap_alloc_mb || 0).toFixed(1)} MB`;
-    } catch (_) { /* ignore transient poll errors */ }
+    } catch (_) { /* ignore */ }
   }
 
   async function fetchSnapshot() {
@@ -141,6 +216,9 @@
       if (state.events.length > 300) state.events.shift();
       renderEvents();
       fetchSnapshot();
+      if (eventObj.type === "complete") {
+        refreshRunsList();
+      }
     });
     es.addEventListener("error", () => {
       els.sseIndicator.textContent = "Reconnecting...";
@@ -153,7 +231,6 @@
     if (!snap) return;
 
     const res = snap.result;
-    els.runBadge.textContent = res ? res.run_id : (snap.running ? "Live Sweep" : "No run loaded");
     if (snap.running) {
       els.statusBadge.textContent = "Running";
       els.statusBadge.className = "pill pill-live";
@@ -169,7 +246,8 @@
     renderPhylogeny(snap);
     renderFitnessChart(snap);
     renderParetoChart(snap);
-    populateDiffSelectors(snap);
+    renderCrossMatrix(snap);
+    populateCandidateSelects(snap);
     renderMatrices(snap);
     renderTraces();
     renderEvents();
@@ -212,17 +290,18 @@
     els.kpiMc.textContent = mc.significant ? `PASS p=${Number(mc.p_value).toFixed(4)}` : `p=${Number(mc.p_value || 1).toFixed(4)}`;
     els.kpiMc.style.color = mc.significant ? "var(--accent)" : "var(--amber)";
     const bs = res.bootstrap || {};
-    els.kpiMcSub.textContent = `chi2=${Number(mc.chi_squared || 0).toFixed(2)}, 99% CI [${(Number(bs.ci_lower || 0)*100).toFixed(1)}%, ${(Number(bs.ci_upper || 0)*100).toFixed(1)}%]`;
+    els.kpiMcSub.textContent = `chi2=${Number(mc.chi_squared || 0).toFixed(2)}, 99% CI [${(Number(bs.ci_lower || 0) * 100).toFixed(1)}%, ${(Number(bs.ci_upper || 0) * 100).toFixed(1)}%]`;
 
     const u = res.usage || {};
-    els.kpiUsage.textContent = `$${Number(u.estimated_cost_usd || 0).toFixed(4)}`;
+    const p95 = res.best_holdout ? Number(res.best_holdout.p95_latency_ms || 0).toFixed(0) : "0";
+    els.kpiUsage.textContent = `$${Number(u.estimated_cost_usd || 0).toFixed(4)} | P95 ${p95}ms`;
     els.kpiUsageSub.textContent = `${u.requests || 0} calls, ${u.cache_hits || 0} cache hits`;
   }
 
   function renderPhylogeny(snap) {
     const cands = dedupeCandidates(snap.candidates || []);
     if (cands.length === 0) {
-      els.phylogeny.innerHTML = `<div class="empty-state">Load an evolution run JSON or start <code>promptevolve optimize --cockpit</code>.</div>`;
+      els.phylogeny.innerHTML = `<div class="empty-state">Load an evolution run JSON or start a sweep in Run Launcher.</div>`;
       return;
     }
 
@@ -262,13 +341,11 @@
     }
 
     let svg = `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">`;
-    // Generation column labels
     for (let g = 0; g <= maxGen; g++) {
       const x = 30 + g * colGap;
       svg += `<text x="${x}" y="22" fill="#93a1b8" font-size="11" font-family="monospace">GEN ${g}</text>`;
     }
 
-    // Edges
     cands.forEach((ind) => {
       const childPos = pos.get(ind.candidate.id);
       const parents = ind.candidate.parent_ids || [];
@@ -287,7 +364,6 @@
       });
     });
 
-    // Nodes
     cands.forEach((ind) => {
       const p = pos.get(ind.candidate.id);
       const rep = candReport(ind);
@@ -303,11 +379,12 @@
       }
       if (isSelected) stroke = "#ffffff";
 
+      const accText = rep.early_stopped ? "early-stop" : `acc ${pct(rep.accuracy)}`;
       svg += `<g class="tree-node" data-id="${esc(ind.candidate.id)}" transform="translate(${p.x},${p.y})">
         <rect width="${nodeW}" height="${nodeH}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isWin || isSelected ? 2.2 : 1.3}" />
         <text x="10" y="20" fill="#e6edf7" font-size="11.5" font-weight="600" font-family="monospace">${esc(ind.candidate.id)}</text>
         <text x="10" y="37" fill="#93a1b8" font-size="10.5" font-family="monospace">op: ${esc(ind.candidate.mutation_op)}</text>
-        <text x="10" y="53" fill="${isWin ? "#34d399" : "#38bdf8"}" font-size="11" font-family="monospace">acc ${pct(rep.accuracy)} | ${rep.prompt_tokens || 0}t</text>
+        <text x="10" y="53" fill="${isWin ? "#34d399" : "#38bdf8"}" font-size="11" font-family="monospace">${accText} | ${rep.prompt_tokens || 0}t</text>
       </g>`;
     });
 
@@ -399,6 +476,7 @@
 
     cands.forEach((ind) => {
       const rep = candReport(ind);
+      if (rep.early_stopped) return;
       const cx = xFor(rep.prompt_tokens || 0);
       const cy = yFor(rep.accuracy || 0);
       const isWin = ind.candidate.id === winID;
@@ -414,6 +492,34 @@
     svg += `<text x="${w - 86}" y="${h - 8}" fill="#93a1b8" font-size="10" font-family="monospace">${maxTok} tokens</text>`;
     svg += `</svg>`;
     els.paretoChart.innerHTML = svg;
+  }
+
+  function renderCrossMatrix(snap) {
+    const res = snap.result;
+    if (!res || !res.matrix || !res.matrix.rows || res.matrix.rows.length === 0) {
+      els.crossMatrixPanel.style.display = "none";
+      return;
+    }
+    els.crossMatrixPanel.style.display = "flex";
+    const rows = res.matrix.rows.map((r) => {
+      if (r.error) {
+        return `<tr><td>${esc(r.provider)}</td><td>${esc(r.model)}</td><td colspan="6">${esc(r.error)}</td></tr>`;
+      }
+      return `<tr>
+        <td>${esc(r.provider)}</td>
+        <td class="mono-cell">${esc(r.model)}</td>
+        <td class="stat-num">${pct(r.baseline_acc)}</td>
+        <td class="stat-num">${pct(r.evolved_acc)}</td>
+        <td class="stat-num" style="color:var(--accent)">${r.delta_acc >= 0 ? "+" : ""}${(r.delta_acc * 100).toFixed(1)}%</td>
+        <td class="stat-num">${Number(r.mcnemar_p_value).toFixed(4)}</td>
+        <td class="stat-num">${Number(r.evolved_p95_ms).toFixed(1)} ms</td>
+        <td class="stat-num">$${Number(r.est_cost_per_1k_calls).toFixed(4)}</td>
+      </tr>`;
+    }).join("");
+    els.crossMatrixTable.innerHTML = `<table class="stat-table">
+      <thead><tr><th>Provider</th><th>Model</th><th class="stat-num">Baseline</th><th class="stat-num">Evolved</th><th class="stat-num">Delta</th><th class="stat-num">McNemar p</th><th class="stat-num">P95</th><th class="stat-num">$/1K Calls</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
   }
 
   function selectCandidate(id) {
@@ -446,18 +552,23 @@
         </div>
       `).join("");
     }
+    if (els.pgCandidate && Array.from(els.pgCandidate.options).some((o) => o.value === id)) {
+      els.pgCandidate.value = id;
+    }
     renderPhylogeny(snap);
   }
 
-  function populateDiffSelectors(snap) {
+  function populateCandidateSelects(snap) {
     const cands = dedupeCandidates(snap.candidates || []);
     if (cands.length === 0) return;
 
     const prevL = els.diffLeft.value;
     const prevR = els.diffRight.value;
+    const prevPg = els.pgCandidate.value;
     const opts = cands.map((c) => `<option value="${esc(c.candidate.id)}">${esc(c.candidate.id)} (${pct(candReport(c).accuracy)}, ${candReport(c).prompt_tokens || 0}t)</option>`).join("");
     els.diffLeft.innerHTML = opts;
     els.diffRight.innerHTML = opts;
+    els.pgCandidate.innerHTML = opts;
 
     const res = snap.result;
     els.diffLeft.value = prevL && cands.some((c) => c.candidate.id === prevL)
@@ -465,6 +576,9 @@
       : (res && res.baseline ? res.baseline.candidate.id : cands[0].candidate.id);
     els.diffRight.value = prevR && cands.some((c) => c.candidate.id === prevR)
       ? prevR
+      : (res && res.best ? res.best.candidate.id : cands[cands.length - 1].candidate.id);
+    els.pgCandidate.value = prevPg && cands.some((c) => c.candidate.id === prevPg)
+      ? prevPg
       : (res && res.best ? res.best.candidate.id : cands[cands.length - 1].candidate.id);
 
     loadDiff();
@@ -501,17 +615,15 @@
       <p class="panel-desc" style="margin-top:10px">Method: <code>${esc(mc.method)}</code> | chi2=${Number(mc.chi_squared || 0).toFixed(4)} | p=${Number(mc.p_value || 1).toFixed(6)}</p>
     `;
 
-    const cm = (res.best_holdout && res.best_holdout.confusion) || {};
+    const bh = res.best_holdout || {};
+    const cm = bh.confusion || {};
     els.cmTable.innerHTML = `
       <table class="stat-table">
         <thead><tr><th>Metric</th><th class="stat-num">Value</th></tr></thead>
         <tbody>
-          <tr><td>True Positives (TP)</td><td class="stat-num">${cm.tp || 0}</td></tr>
-          <tr><td>False Positives (FP)</td><td class="stat-num">${cm.fp || 0}</td></tr>
-          <tr><td>False Negatives (FN)</td><td class="stat-num">${cm.fn || 0}</td></tr>
-          <tr><td>Precision</td><td class="stat-num">${Number(cm.precision || 0).toFixed(3)}</td></tr>
-          <tr><td>Recall</td><td class="stat-num">${Number(cm.recall || 0).toFixed(3)}</td></tr>
-          <tr><td>F1 Score</td><td class="stat-num">${Number(cm.f1 || 0).toFixed(3)}</td></tr>
+          <tr><td>True Positives / False Positives / FN</td><td class="stat-num">${cm.tp || 0} / ${cm.fp || 0} / ${cm.fn || 0}</td></tr>
+          <tr><td>Precision / Recall / F1</td><td class="stat-num">${Number(cm.precision || 0).toFixed(3)} / ${Number(cm.recall || 0).toFixed(3)} / ${Number(cm.f1 || 0).toFixed(3)}</td></tr>
+          <tr><td>Latency P50 / P95 / P99</td><td class="stat-num">${Number(bh.p50_latency_ms || 0).toFixed(1)} / ${Number(bh.p95_latency_ms || 0).toFixed(1)} / ${Number(bh.p99_latency_ms || 0).toFixed(1)} ms</td></tr>
         </tbody>
       </table>
     `;
@@ -521,7 +633,7 @@
     const snap = state.snapshot;
     const res = snap && snap.result;
     if (!res || !res.best_holdout || !res.best_holdout.results) {
-      els.traceBody.innerHTML = `<tr><td colspan="6" class="empty-cell">No holdout traces available.</td></tr>`;
+      els.traceBody.innerHTML = `<tr><td colspan="7" class="empty-cell">No holdout traces available.</td></tr>`;
       return;
     }
     const baseResults = (res.baseline_holdout && res.baseline_holdout.results) || [];
@@ -555,12 +667,105 @@
         <td class="mono-cell">${esc(b.actual || b.error || "")}</td>
         <td class="mono-cell">${esc(w.actual || w.error || "")}</td>
         <td>${badge}</td>
+        <td><button class="btn btn-secondary btn-xs trace-test-btn" data-idx="${i}" type="button">Test</button></td>
       </tr>`);
     }
 
     els.traceBody.innerHTML = rows.length
       ? rows.join("")
-      : `<tr><td colspan="6" class="empty-cell">No traces match the selected filter.</td></tr>`;
+      : `<tr><td colspan="7" class="empty-cell">No traces match the selected filter.</td></tr>`;
+
+    els.traceBody.querySelectorAll(".trace-test-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const w = bestResults[Number(btn.dataset.idx)];
+        if (!w) return;
+        els.pgInput.value = w.input || "";
+        els.pgExpected.value = w.expected || "";
+        activateTab("playground");
+      });
+    });
+  }
+
+  async function runPlayground() {
+    els.pgErr.style.display = "none";
+    els.pgRunBtn.disabled = true;
+    els.pgBaseOut.textContent = "Running...";
+    els.pgCandOut.textContent = "Running...";
+    try {
+      const resp = await fetch("/api/playground", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidate_id: els.pgCandidate.value,
+          input: els.pgInput.value,
+          expected: els.pgExpected.value,
+          provider: els.pgProvider.value,
+          base_url: els.pgBaseURL.value,
+          api_key: els.pgAPIKey.value,
+          model: els.pgModel.value,
+          metric: els.pgMetric.value
+        })
+      });
+      if (!resp.ok) {
+        els.pgErr.textContent = await resp.text();
+        els.pgErr.style.display = "block";
+        els.pgBaseOut.textContent = "";
+        els.pgCandOut.textContent = "";
+        return;
+      }
+      const data = await resp.json();
+      const b = data.baseline || {};
+      const c = data.candidate || {};
+      els.pgBaseOut.textContent = b.error ? `ERROR: ${b.error}` : (b.output || "");
+      els.pgCandOut.textContent = c.error ? `ERROR: ${c.error}` : (c.output || "");
+      els.pgBaseMeta.textContent = formatSideMeta(b);
+      els.pgBaseMeta.className = b.passed === true ? "pill pill-pass" : (b.passed === false ? "pill pill-fail" : "pill pill-muted");
+      els.pgCandMeta.textContent = formatSideMeta(c);
+      els.pgCandMeta.className = c.passed === true ? "pill pill-pass" : (c.passed === false ? "pill pill-fail" : "pill pill-muted");
+    } finally {
+      els.pgRunBtn.disabled = false;
+    }
+  }
+
+  function formatSideMeta(side) {
+    const parts = [`${side.latency_ms || 0}ms`, `${side.tokens || 0}t`];
+    if (side.passed === true) parts.unshift("PASS");
+    if (side.passed === false) parts.unshift("FAIL");
+    return parts.join(" | ");
+  }
+
+  async function startLauncherSweep() {
+    els.lnStatus.style.display = "none";
+    els.lnStartBtn.disabled = true;
+    try {
+      const resp = await fetch("/api/optimize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: els.lnPrompt.value,
+          dataset_jsonl: els.lnDataset.value,
+          schema_json: els.lnSchema.value,
+          provider: els.lnProvider.value,
+          base_url: els.lnBaseURL.value,
+          api_key: els.lnAPIKey.value,
+          model: els.lnModel.value,
+          metric: els.lnMetric.value,
+          generations: Number(els.lnGens.value || 4),
+          population: Number(els.lnPop.value || 6),
+          early_stop: els.lnEarlyStop.checked,
+          prune: els.lnPrune.checked
+        })
+      });
+      if (!resp.ok) {
+        els.lnStatus.textContent = await resp.text();
+        els.lnStatus.style.display = "block";
+        return;
+      }
+      state.selectedID = null;
+      activateTab("overview");
+    } finally {
+      els.lnStartBtn.disabled = false;
+    }
   }
 
   function renderEvents() {
@@ -588,6 +793,7 @@
     return Array.from(map.values());
   }
 
+  refreshRunsList();
   refreshHealth();
   setInterval(refreshHealth, 5000);
   connectSSE();

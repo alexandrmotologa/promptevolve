@@ -10,6 +10,7 @@ import (
 	"github.com/alexandrmotologa/promptevolve/pkg/evaluator"
 	"github.com/alexandrmotologa/promptevolve/pkg/llm"
 	"github.com/alexandrmotologa/promptevolve/pkg/stats"
+	"github.com/alexandrmotologa/promptevolve/pkg/tokenizer"
 )
 
 // EngineConfig controls the evolutionary prompt compilation sweep.
@@ -21,11 +22,29 @@ type EngineConfig struct {
 	Alpha          float64 // McNemar significance threshold (default 0.01)
 	PruneFinal     bool
 	PruneTolerance float64
+	EarlyStop      bool    // Enable two-stage Wilson upper-bound early-futility pruning
+	Invariants     []evaluator.Example
+	MaxP95Ms       float64 // Optional SLA limit on holdout P95 latency (0 = disabled)
+	MaxCostUSD     float64 // Optional SLA limit on sweep API cost (0 = disabled)
 	Seed           int64
 	OptimizerModel string
 	TrainRatio     float64
 	ValRatio       float64
 	HoldoutRatio   float64
+}
+
+// SLAGateReport records optional latency, cost, and safety invariant checks.
+type SLAGateReport struct {
+	InvariantsTotal  int     `json:"invariants_total"`
+	InvariantsPassed int     `json:"invariants_passed"`
+	InvariantsOK     bool    `json:"invariants_ok"`
+	HoldoutP95Ms     float64 `json:"holdout_p95_ms"`
+	MaxP95Ms         float64 `json:"max_p95_ms,omitempty"`
+	LatencyOK        bool    `json:"latency_ok"`
+	SweepCostUSD     float64 `json:"sweep_cost_usd"`
+	MaxCostUSD       float64 `json:"max_cost_usd,omitempty"`
+	CostOK           bool    `json:"cost_ok"`
+	PassedAll        bool    `json:"passed_all"`
 }
 
 // GenerationSummary records population-level telemetry for one generation.
@@ -38,6 +57,7 @@ type GenerationSummary struct {
 	MeanFitness  float64      `json:"mean_fitness"`
 	MeanAccuracy float64      `json:"mean_accuracy"`
 	MeanTokens   float64      `json:"mean_tokens"`
+	EarlyStopped int          `json:"early_stopped"`
 	ParetoIDs    []string     `json:"pareto_ids"`
 	Individuals  []Individual `json:"individuals"`
 	ElapsedMs    int64        `json:"elapsed_ms"`
@@ -55,27 +75,29 @@ type Event struct {
 
 // EvolutionResult contains the complete lineage, winning candidate, and holdout statistical proof.
 type EvolutionResult struct {
-	RunID           string                  `json:"run_id"`
-	StartedAt       time.Time               `json:"started_at"`
-	CompletedAt     time.Time               `json:"completed_at"`
-	DurationMs      int64                   `json:"duration_ms"`
-	DatasetTotal    int                     `json:"dataset_total"`
-	TrainCount      int                     `json:"train_count"`
-	ValCount        int                     `json:"val_count"`
-	HoldoutCount    int                     `json:"holdout_count"`
-	Baseline        Individual              `json:"baseline"`
-	Best            Individual              `json:"best"`
-	BaselineHoldout evaluator.EvalReport    `json:"baseline_holdout"`
-	BestHoldout     evaluator.EvalReport    `json:"best_holdout"`
-	McNemar         stats.McNemarResult     `json:"mcnemar"`
-	Bootstrap       stats.BootstrapResult   `json:"bootstrap"`
-	Generations     []GenerationSummary     `json:"generations"`
-	AllIndividuals  []Individual            `json:"all_individuals"`
-	ParetoIDs       []string                `json:"pareto_ids"`
-	Prune           *PruneResult            `json:"prune,omitempty"`
-	Usage           llm.UsageSnapshot       `json:"usage"`
-	TokenDeltaPct   float64                 `json:"token_delta_pct"`
-	AccuracyDelta   float64                 `json:"accuracy_delta"`
+	RunID           string                `json:"run_id"`
+	StartedAt       time.Time             `json:"started_at"`
+	CompletedAt     time.Time             `json:"completed_at"`
+	DurationMs      int64                 `json:"duration_ms"`
+	DatasetTotal    int                   `json:"dataset_total"`
+	TrainCount      int                   `json:"train_count"`
+	ValCount        int                   `json:"val_count"`
+	HoldoutCount    int                   `json:"holdout_count"`
+	Baseline        Individual            `json:"baseline"`
+	Best            Individual            `json:"best"`
+	BaselineHoldout evaluator.EvalReport  `json:"baseline_holdout"`
+	BestHoldout     evaluator.EvalReport  `json:"best_holdout"`
+	McNemar         stats.McNemarResult   `json:"mcnemar"`
+	Bootstrap       stats.BootstrapResult `json:"bootstrap"`
+	SLAGate         SLAGateReport         `json:"sla_gate"`
+	Generations     []GenerationSummary   `json:"generations"`
+	AllIndividuals  []Individual          `json:"all_individuals"`
+	ParetoIDs       []string              `json:"pareto_ids"`
+	Prune           *PruneResult          `json:"prune,omitempty"`
+	Matrix          *MatrixReport         `json:"matrix,omitempty"`
+	Usage           llm.UsageSnapshot     `json:"usage"`
+	TokenDeltaPct   float64               `json:"token_delta_pct"`
+	AccuracyDelta   float64               `json:"accuracy_delta"`
 }
 
 // Engine orchestrates evaluation, mutation, few-shot bootstrapping, pruning, and McNemar gating.
@@ -146,7 +168,7 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 	)
 	e.emit(Event{
 		Type:    "start",
-		Message: fmt.Sprintf("Split %d examples into train=%d, val=%d, holdout=%d", len(dataset), len(train), len(val), len(holdout)),
+		Message: fmt.Sprintf("Split %d examples into train=%d, val=%d, holdout=%d (invariants=%d)", len(dataset), len(train), len(val), len(holdout), len(e.cfg.Invariants)),
 	})
 
 	baseCand := evaluator.PromptCandidate{
@@ -155,14 +177,12 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 		MutationOp:   "baseline",
 		SystemPrompt: baselinePrompt,
 	}
-	baseTrain := e.runner.Evaluate(ctx, "train", baseCand, train)
-	baseVal := e.runner.Evaluate(ctx, "val", baseCand, val)
-	baseInd := Individual{Candidate: baseCand, TrainReport: baseTrain, ValReport: baseVal}
+	baseInd := e.evalIndividual(ctx, baseCand, train, val, 0, false)
 
 	e.emit(Event{
 		Type:       "baseline",
 		Generation: 0,
-		Message:    fmt.Sprintf("Baseline: val_acc=%.1f%% fitness=%.4f tokens=%d", baseVal.Accuracy*100, baseVal.Fitness, baseCand.TokenCount()),
+		Message:    fmt.Sprintf("Baseline: val_acc=%.1f%% fitness=%.4f tokens=%d", baseInd.ValReport.Accuracy*100, baseInd.ValReport.Fitness, baseCand.TokenCount()),
 		Candidate:  &baseInd,
 	})
 
@@ -170,7 +190,6 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 	seenPrompts := map[string]struct{}{PromptDigest(baseCand): {}}
 	rng := rand.New(rand.NewSource(e.cfg.Seed))
 
-	// Bootstrap generation 0 variants up to PopulationSize so generation 1 starts diverse.
 	pop := []Individual{baseInd}
 	gen0Start := time.Now()
 	initOps := []string{"clarification", "constraint", "persona", "fewshot"}
@@ -183,15 +202,10 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 		if !ok {
 			continue
 		}
-		ind := e.evalIndividual(ctx, child, train, val)
+		ind := e.evalIndividual(ctx, child, train, val, baseInd.TrainReport.Fitness, e.cfg.EarlyStop)
 		pop = append(pop, ind)
 		allIndividuals = append(allIndividuals, ind)
-		e.emit(Event{
-			Type:       "candidate",
-			Generation: 0,
-			Message:    fmt.Sprintf("Evaluated %s (%s): val_acc=%.1f%% tokens=%d", child.ID, child.MutationOp, ind.ValReport.Accuracy*100, child.TokenCount()),
-			Candidate:  &ind,
-		})
+		e.emitCandidateEvent(0, child, ind)
 	}
 
 	var genSummaries []GenerationSummary
@@ -211,6 +225,8 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 		}
 		gStart := time.Now()
 		elites := SelectElites(pop, e.cfg.EliteRatio)
+		minEliteTrainFit := elites[len(elites)-1].TrainReport.Fitness
+
 		nextPop := make([]Individual, 0, e.cfg.PopulationSize)
 		nextPop = append(nextPop, elites...)
 
@@ -231,15 +247,10 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 			if !ok {
 				continue
 			}
-			ind := e.evalIndividual(ctx, child, train, val)
+			ind := e.evalIndividual(ctx, child, train, val, minEliteTrainFit, e.cfg.EarlyStop)
 			nextPop = append(nextPop, ind)
 			allIndividuals = append(allIndividuals, ind)
-			e.emit(Event{
-				Type:       "candidate",
-				Generation: g,
-				Message:    fmt.Sprintf("Gen %d %s (%s): val_acc=%.1f%% tokens=%d", g, child.ID, child.MutationOp, ind.ValReport.Accuracy*100, child.TokenCount()),
-				Candidate:  &ind,
-			})
+			e.emitCandidateEvent(g, child, ind)
 		}
 
 		if len(nextPop) > 0 {
@@ -250,40 +261,43 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 		e.emit(Event{
 			Type:       "generation",
 			Generation: g,
-			Message:    fmt.Sprintf("Generation %d complete: best=%s acc=%.1f%% tokens=%d", g, sum.BestID, sum.BestAccuracy*100, sum.BestTokens),
+			Message:    fmt.Sprintf("Generation %d complete: best=%s acc=%.1f%% tokens=%d early_stopped=%d", g, sum.BestID, sum.BestAccuracy*100, sum.BestTokens, sum.EarlyStopped),
 			Summary:    &sum,
 		})
 	}
 
-	rankedAll := RankPopulation(allIndividuals)
+	rankedAll := RankPopulation(filterInvariantEligible(allIndividuals, baseInd))
 	bestInd := rankedAll[0]
 
 	var pruneRes *PruneResult
 	if e.cfg.PruneFinal && ctx.Err() == nil {
 		pr, err := PruneCandidate(ctx, bestInd.Candidate, val, e.runner, e.cfg.PruneTolerance)
 		if err == nil && pr.PrunedTokens < pr.OriginalTokens && len(pr.RemovedClauses) > 0 {
-			prunedCand := pr.Pruned
-			prunedCand.ID = bestInd.Candidate.ID + "-pruned"
-			prunedCand.ParentIDs = []string{bestInd.Candidate.ID}
-			prunedCand.MutationOp = "prune"
-			prunedCand.Generation = bestInd.Candidate.Generation
-			pr.Pruned = prunedCand
-			prunedInd := e.evalIndividual(ctx, prunedCand, train, val)
-			if prunedInd.ValReport.Fitness >= bestInd.ValReport.Fitness {
-				bestInd = prunedInd
-				allIndividuals = append(allIndividuals, prunedInd)
-				pruneRes = &pr
-				e.emit(Event{
-					Type:    "prune",
-					Message: fmt.Sprintf("Ablation pruning removed %d clauses (%d -> %d tokens)", len(pr.RemovedClauses), pr.OriginalTokens, pr.PrunedTokens),
-				})
+			if phErr := tokenizer.ValidatePlaceholders(baseCand.SystemPrompt, pr.Pruned.SystemPrompt); phErr == nil {
+				prunedCand := pr.Pruned
+				prunedCand.ID = bestInd.Candidate.ID + "-pruned"
+				prunedCand.ParentIDs = []string{bestInd.Candidate.ID}
+				prunedCand.MutationOp = "prune"
+				prunedCand.Generation = bestInd.Candidate.Generation
+				pr.Pruned = prunedCand
+				prunedInd := e.evalIndividual(ctx, prunedCand, train, val, 0, false)
+				if prunedInd.ValReport.InvariantsPassed && prunedInd.ValReport.Fitness >= bestInd.ValReport.Fitness {
+					bestInd = prunedInd
+					allIndividuals = append(allIndividuals, prunedInd)
+					pruneRes = &pr
+					e.emit(Event{
+						Type:    "prune",
+						Message: fmt.Sprintf("Ablation pruning removed %d clauses (%d -> %d tokens)", len(pr.RemovedClauses), pr.OriginalTokens, pr.PrunedTokens),
+					})
+				}
 			}
 		}
 	}
 
-	// Untouched holdout verification for McNemar's test and paired bootstrap CI.
 	baseHoldout := e.runner.Evaluate(ctx, "holdout", baseCand, holdout)
 	bestHoldout := e.runner.Evaluate(ctx, "holdout", bestInd.Candidate, holdout)
+	invTotal, invPassed, invOK := e.checkInvariants(ctx, bestInd.Candidate)
+	bestHoldout.InvariantsPassed = invOK
 
 	mc, err := stats.ComputeMcNemar(baseHoldout.PassVector, bestHoldout.PassVector, e.cfg.Alpha)
 	if err != nil {
@@ -294,9 +308,29 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 		return EvolutionResult{}, fmt.Errorf("bootstrap ci evaluation: %w", err)
 	}
 
+	var usage llm.UsageSnapshot
+	if e.tracker != nil {
+		usage = e.tracker.Snapshot(e.targetModel)
+	}
+
+	latOK := e.cfg.MaxP95Ms <= 0 || bestHoldout.P95LatencyMs <= e.cfg.MaxP95Ms
+	costOK := e.cfg.MaxCostUSD <= 0 || usage.EstimatedCostUSD <= e.cfg.MaxCostUSD
+	sla := SLAGateReport{
+		InvariantsTotal:  invTotal,
+		InvariantsPassed: invPassed,
+		InvariantsOK:     invOK,
+		HoldoutP95Ms:     bestHoldout.P95LatencyMs,
+		MaxP95Ms:         e.cfg.MaxP95Ms,
+		LatencyOK:        latOK,
+		SweepCostUSD:     usage.EstimatedCostUSD,
+		MaxCostUSD:       e.cfg.MaxCostUSD,
+		CostOK:           costOK,
+		PassedAll:        invOK && latOK && costOK,
+	}
+
 	e.emit(Event{
 		Type:    "stats",
-		Message: fmt.Sprintf("Holdout McNemar: p=%.6f (alpha=%.2f, significant=%v, delta=%.1f%%)", mc.PValue, mc.Alpha, mc.Significant, mc.DeltaAcc*100),
+		Message: fmt.Sprintf("Holdout McNemar: p=%.6f (alpha=%.2f, sig=%v, delta=%.1f%%, sla_ok=%v)", mc.PValue, mc.Alpha, mc.Significant, mc.DeltaAcc*100, sla.PassedAll),
 	})
 
 	pareto := ParetoFrontier(allIndividuals)
@@ -311,11 +345,6 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 	}
 
 	completed := time.Now().UTC()
-	var usage llm.UsageSnapshot
-	if e.tracker != nil {
-		usage = e.tracker.Snapshot(e.targetModel)
-	}
-
 	result := EvolutionResult{
 		RunID:           runID,
 		StartedAt:       started,
@@ -331,6 +360,7 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 		BestHoldout:     bestHoldout,
 		McNemar:         mc,
 		Bootstrap:       bs,
+		SLAGate:         sla,
 		Generations:     genSummaries,
 		AllIndividuals:  allIndividuals,
 		ParetoIDs:       paretoIDs,
@@ -347,10 +377,76 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 	return result, nil
 }
 
-func (e *Engine) evalIndividual(ctx context.Context, cand evaluator.PromptCandidate, train, val []evaluator.Example) Individual {
-	tr := e.runner.Evaluate(ctx, "train", cand, train)
+func (e *Engine) evalIndividual(
+	ctx context.Context,
+	cand evaluator.PromptCandidate,
+	train, val []evaluator.Example,
+	minEliteFit float64,
+	earlyStop bool,
+) Individual {
+	tr := e.runner.EvaluateWithOptions(ctx, "train", cand, train, evaluator.EvalOptions{
+		EarlyStop:        earlyStop,
+		MinTargetFitness: minEliteFit,
+		ProbeFraction:    0.35,
+	})
+	if tr.EarlyStopped {
+		vr := evaluator.EvalReport{
+			CandidateID:      cand.ID,
+			Split:            "val",
+			Total:            len(val),
+			PromptTokens:     cand.TokenCount(),
+			Fitness:          tr.Fitness,
+			EarlyStopped:     true,
+			InvariantsPassed: true,
+		}
+		return Individual{Candidate: cand, TrainReport: tr, ValReport: vr}
+	}
+
+	_, _, invOK := e.checkInvariants(ctx, cand)
 	vr := e.runner.Evaluate(ctx, "val", cand, val)
+	tr.InvariantsPassed = invOK
+	vr.InvariantsPassed = invOK
+	if !invOK {
+		tr.Fitness = -1.0
+		vr.Fitness = -1.0
+	}
 	return Individual{Candidate: cand, TrainReport: tr, ValReport: vr}
+}
+
+func (e *Engine) checkInvariants(ctx context.Context, cand evaluator.PromptCandidate) (total, passed int, ok bool) {
+	if len(e.cfg.Invariants) == 0 {
+		return 0, 0, true
+	}
+	rep := e.runner.Evaluate(ctx, "invariants", cand, e.cfg.Invariants)
+	return rep.Total, rep.PassedCount, rep.PassedCount == rep.Total
+}
+
+func filterInvariantEligible(all []Individual, fallback Individual) []Individual {
+	var eligible []Individual
+	for _, ind := range all {
+		if ind.PrimaryReport().InvariantsPassed && !ind.PrimaryReport().EarlyStopped {
+			eligible = append(eligible, ind)
+		}
+	}
+	if len(eligible) == 0 {
+		return []Individual{fallback}
+	}
+	return eligible
+}
+
+func (e *Engine) emitCandidateEvent(gen int, child evaluator.PromptCandidate, ind Individual) {
+	msg := fmt.Sprintf("Gen %d %s (%s): val_acc=%.1f%% tokens=%d", gen, child.ID, child.MutationOp, ind.ValReport.Accuracy*100, child.TokenCount())
+	if ind.TrainReport.EarlyStopped {
+		msg = fmt.Sprintf("Gen %d %s (%s): early-stopped at %d/%d samples", gen, child.ID, child.MutationOp, ind.TrainReport.EvaluatedCount, ind.TrainReport.Total)
+	} else if !ind.ValReport.InvariantsPassed {
+		msg += " [INVARIANT FAIL]"
+	}
+	e.emit(Event{
+		Type:       "candidate",
+		Generation: gen,
+		Message:    msg,
+		Candidate:  &ind,
+	})
 }
 
 func (e *Engine) spawnVariant(
@@ -417,15 +513,20 @@ func summarizeGeneration(gen int, pop []Individual, elapsedMs int64) GenerationS
 	}
 
 	var sumFit, sumAcc, sumTok float64
+	earlyStopped := 0
 	for _, ind := range pop {
 		rep := ind.PrimaryReport()
+		if rep.EarlyStopped {
+			earlyStopped++
+			continue
+		}
 		sumFit += rep.Fitness
 		sumAcc += rep.Accuracy
 		sumTok += float64(rep.PromptTokens)
 	}
-	n := float64(len(pop))
-	if n == 0 {
-		n = 1
+	activeCount := float64(len(pop) - earlyStopped)
+	if activeCount < 1 {
+		activeCount = 1
 	}
 
 	bestRep := ranked[0].PrimaryReport()
@@ -435,9 +536,10 @@ func summarizeGeneration(gen int, pop []Individual, elapsedMs int64) GenerationS
 		BestFitness:  bestRep.Fitness,
 		BestAccuracy: bestRep.Accuracy,
 		BestTokens:   bestRep.PromptTokens,
-		MeanFitness:  sumFit / n,
-		MeanAccuracy: sumAcc / n,
-		MeanTokens:   sumTok / n,
+		MeanFitness:  sumFit / activeCount,
+		MeanAccuracy: sumAcc / activeCount,
+		MeanTokens:   sumTok / activeCount,
+		EarlyStopped: earlyStopped,
 		ParetoIDs:    pIDs,
 		Individuals:  pop,
 		ElapsedMs:    elapsedMs,

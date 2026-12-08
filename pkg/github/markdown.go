@@ -39,9 +39,45 @@ func BuildPRBody(res evolve.EvolutionResult, artifactPath string) string {
 	fmt.Fprintf(&sb, "| F1 Score | %.3f | %.3f | %+.3f |\n",
 		res.BaselineHoldout.Confusion.F1, res.BestHoldout.Confusion.F1,
 		res.BestHoldout.Confusion.F1-res.BaselineHoldout.Confusion.F1)
-	fmt.Fprintf(&sb, "| Mean Latency (ms) | %.1f | %.1f | %+.1f |\n\n",
+	fmt.Fprintf(&sb, "| Mean Latency (ms) | %.1f | %.1f | %+.1f |\n",
 		res.BaselineHoldout.AvgLatencyMs, res.BestHoldout.AvgLatencyMs,
 		res.BestHoldout.AvgLatencyMs-res.BaselineHoldout.AvgLatencyMs)
+	fmt.Fprintf(&sb, "| P95 Latency (ms) | %.1f | %.1f | %+.1f |\n\n",
+		res.BaselineHoldout.P95LatencyMs, res.BestHoldout.P95LatencyMs,
+		res.BestHoldout.P95LatencyMs-res.BaselineHoldout.P95LatencyMs)
+
+	if res.SLAGate.InvariantsTotal > 0 || res.SLAGate.MaxP95Ms > 0 || res.SLAGate.MaxCostUSD > 0 {
+		sb.WriteString("### Safety & SLA Gates\n\n")
+		if res.SLAGate.InvariantsTotal > 0 {
+			fmt.Fprintf(&sb, "- Invariants: `%d/%d` passed (`ok=%t`)\n",
+				res.SLAGate.InvariantsPassed, res.SLAGate.InvariantsTotal, res.SLAGate.InvariantsOK)
+		}
+		if res.SLAGate.MaxP95Ms > 0 {
+			fmt.Fprintf(&sb, "- P95 Latency SLA: `%.1fms <= %.1fms` (`ok=%t`)\n",
+				res.SLAGate.HoldoutP95Ms, res.SLAGate.MaxP95Ms, res.SLAGate.LatencyOK)
+		}
+		if res.SLAGate.MaxCostUSD > 0 {
+			fmt.Fprintf(&sb, "- Cost Budget SLA: `$%.4f <= $%.4f` (`ok=%t`)\n",
+				res.SLAGate.SweepCostUSD, res.SLAGate.MaxCostUSD, res.SLAGate.CostOK)
+		}
+		sb.WriteString("\n")
+	}
+
+	if res.Matrix != nil && len(res.Matrix.Rows) > 0 {
+		sb.WriteString("### Cross-Model Transfer Matrix\n\n")
+		sb.WriteString("| Provider | Model | Baseline | Evolved | Delta | McNemar p | P95 (ms) | Est $/1K |\n")
+		sb.WriteString("| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |\n")
+		for _, r := range res.Matrix.Rows {
+			if r.Error != "" {
+				fmt.Fprintf(&sb, "| %s | %s | error | error | - | - | - | - |\n", r.Provider, r.Model)
+				continue
+			}
+			fmt.Fprintf(&sb, "| %s | %s | %.1f%% | %.1f%% | %+.1f%% | %.4f | %.1f | $%.4f |\n",
+				r.Provider, r.Model, r.BaselineAcc*100, r.EvolvedAcc*100, r.DeltaAcc*100,
+				r.McNemarPValue, r.EvolvedP95Ms, r.EstCostPer1KCalls)
+		}
+		sb.WriteString("\n")
+	}
 
 	sb.WriteString("### Statistical Significance (McNemar & Paired Bootstrap)\n\n")
 	fmt.Fprintf(&sb, "- Gate status: **%s**\n", sigLabel)

@@ -13,13 +13,15 @@ import (
 
 // Example represents one labeled test or validation item in a JSONL dataset.
 type Example struct {
-	ID       string            `json:"id"`
-	Input    string            `json:"input"`
-	Expected string            `json:"expected"`
-	Regex    string            `json:"regex,omitempty"`
-	Label    string            `json:"label,omitempty"`
-	Tags     []string          `json:"tags,omitempty"`
-	Metadata map[string]string `json:"metadata,omitempty"`
+	ID        string            `json:"id"`
+	Input     string            `json:"input"`
+	Expected  string            `json:"expected"`
+	Regex     string            `json:"regex,omitempty"`
+	Label     string            `json:"label,omitempty"`
+	Tags      []string          `json:"tags,omitempty"`
+	Variables map[string]string `json:"vars,omitempty"`
+	Metadata  map[string]string `json:"metadata,omitempty"`
+	Invariant bool              `json:"invariant,omitempty"`
 }
 
 // FewShot is an auto-bootstrapped demonstration appended to a prompt.
@@ -59,6 +61,17 @@ func (p PromptCandidate) Render() string {
 	return sb.String()
 }
 
+// RenderForExample binds template variables into the system prompt and user input for one Example.
+func (p PromptCandidate) RenderForExample(ex Example) (systemPrompt, userPrompt string) {
+	sys := p.Render()
+	usr := ex.Input
+	if len(ex.Variables) > 0 {
+		sys = tokenizer.RenderTemplate(sys, ex.Variables)
+		usr = tokenizer.RenderTemplate(usr, ex.Variables)
+	}
+	return sys, usr
+}
+
 // TokenCount returns the estimated prompt token count for the rendered candidate.
 func (p PromptCandidate) TokenCount() int {
 	return tokenizer.CountTokens(p.Render())
@@ -66,15 +79,17 @@ func (p PromptCandidate) TokenCount() int {
 
 // SampleResult captures the outcome of evaluating one Example against a PromptCandidate.
 type SampleResult struct {
-	ExampleID string  `json:"example_id"`
-	Input     string  `json:"input"`
-	Expected  string  `json:"expected"`
-	Actual    string  `json:"actual"`
-	Score     float64 `json:"score"`
-	Passed    bool    `json:"passed"`
-	Reason    string  `json:"reason,omitempty"`
-	LatencyMs int64   `json:"latency_ms"`
-	Error     string  `json:"error,omitempty"`
+	ExampleID        string  `json:"example_id"`
+	Input            string  `json:"input"`
+	Expected         string  `json:"expected"`
+	Actual           string  `json:"actual"`
+	Score            float64 `json:"score"`
+	Passed           bool    `json:"passed"`
+	Reason           string  `json:"reason,omitempty"`
+	LatencyMs        int64   `json:"latency_ms"`
+	PromptTokens     int     `json:"prompt_tokens,omitempty"`
+	CompletionTokens int     `json:"completion_tokens,omitempty"`
+	Error            string  `json:"error,omitempty"`
 }
 
 // ConfusionMatrix aggregates prediction outcomes for binary pass/fail and discrete classes.
@@ -89,24 +104,33 @@ type ConfusionMatrix struct {
 	ClassCounts map[string]map[string]int `json:"class_counts,omitempty"`
 }
 
-// EvalReport summarizes performance and fitness of one candidate on a dataset split.
+// EvalReport summarizes performance, latency percentiles, cost, and fitness on a dataset split.
 type EvalReport struct {
-	CandidateID  string          `json:"candidate_id"`
-	Split        string          `json:"split"`
-	Total        int             `json:"total"`
-	PassedCount  int             `json:"passed_count"`
-	Accuracy     float64         `json:"accuracy"`
-	MeanScore    float64         `json:"mean_score"`
-	PromptTokens int             `json:"prompt_tokens"`
-	Fitness      float64         `json:"fitness"`
-	AvgLatencyMs float64         `json:"avg_latency_ms"`
-	PassVector   []bool          `json:"pass_vector"`
-	Confusion    ConfusionMatrix `json:"confusion"`
-	Results      []SampleResult  `json:"results,omitempty"`
+	CandidateID           string          `json:"candidate_id"`
+	Split                 string          `json:"split"`
+	Total                 int             `json:"total"`
+	EvaluatedCount        int             `json:"evaluated_count"`
+	PassedCount           int             `json:"passed_count"`
+	Accuracy              float64         `json:"accuracy"`
+	MeanScore             float64         `json:"mean_score"`
+	PromptTokens          int             `json:"prompt_tokens"`
+	Fitness               float64         `json:"fitness"`
+	AvgLatencyMs          float64         `json:"avg_latency_ms"`
+	P50LatencyMs          float64         `json:"p50_latency_ms"`
+	P95LatencyMs          float64         `json:"p95_latency_ms"`
+	P99LatencyMs          float64         `json:"p99_latency_ms"`
+	TotalPromptTokens     int64           `json:"total_prompt_tokens"`
+	TotalCompletionTokens int64           `json:"total_completion_tokens"`
+	EstimatedCostUSD      float64         `json:"estimated_cost_usd"`
+	EarlyStopped          bool            `json:"early_stopped,omitempty"`
+	InvariantsPassed      bool            `json:"invariants_passed"`
+	PassVector            []bool          `json:"pass_vector"`
+	Confusion             ConfusionMatrix `json:"confusion"`
+	Results               []SampleResult  `json:"results,omitempty"`
 }
 
-// LoadJSONL reads a JSONL file of Examples. Supports either {"input":..., "expected":...}
-// or {"prompt":..., "answer":...} aliases for convenience.
+// LoadJSONL reads a JSONL file of Examples. Supports {"input":..., "expected":...}
+// or {"prompt":..., "answer":...} aliases plus optional "vars" template variables.
 func LoadJSONL(path string) ([]Example, error) {
 	f, err := os.Open(path)
 	if err != nil {
