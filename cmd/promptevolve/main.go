@@ -52,6 +52,8 @@ func main() {
 		err = runStats(ctx, os.Args[2:])
 	case "matrix":
 		err = runMatrix(ctx, os.Args[2:])
+	case "drift":
+		err = runDrift(ctx, os.Args[2:])
 	case "synth-data":
 		err = runSynthData(ctx, os.Args[2:])
 	case "report":
@@ -91,6 +93,7 @@ Commands:
   prune       Ablate redundant clauses from a prompt within an accuracy tolerance
   stats       Compare baseline vs candidate prompts using McNemar's test and bootstrap CI
   matrix      Benchmark baseline vs candidate across multiple providers and models
+  drift       Detect statistically significant regression of a deployed prompt vs a baseline run
   synth-data  Generate schema-verified, MinHash-deduplicated adversarial JSONL test cases
   report      Export a standalone HTML report or GitHub Step Summary from a run JSON
   cockpit     Start the embedded web cockpit (live launcher, playground, multi-run switcher)
@@ -248,6 +251,7 @@ func runOptimize(ctx context.Context, args []string) error {
 		dryRun         bool
 		requireGate    bool
 		seed           int64
+		strategy       string
 		memReport      bool
 		pf             providerFlags
 	)
@@ -286,6 +290,7 @@ func runOptimize(ctx context.Context, args []string) error {
 	fs.BoolVar(&dryRun, "dry-run", false, "Preview GitHub PR payload and artifact without pushing")
 	fs.BoolVar(&requireGate, "require-gate", defaults.GitHub.RequireGate, "Require McNemar p < alpha and SLA gate before opening PR")
 	fs.Int64Var(&seed, "seed", defaults.Seed, "Random seed for deterministic splits and bootstrap")
+	fs.StringVar(&strategy, "strategy", defaults.Strategy, "Pareto winner selection strategy (balanced, max-accuracy, min-cost)")
 	fs.BoolVar(&memReport, "mem-report", false, "Print Go memory footprint statistics at completion")
 	registerProviderFlags(fs, &pf, defaults)
 	if err := fs.Parse(args); err != nil {
@@ -358,6 +363,7 @@ func runOptimize(ctx context.Context, args []string) error {
 		MaxCostUSD:     maxCostUSD,
 		Seed:           seed,
 		OptimizerModel: optModel,
+		Strategy:       strategy,
 		TrainRatio:     0.50,
 		ValRatio:       0.25,
 		HoldoutRatio:   0.25,
@@ -415,8 +421,8 @@ func runOptimize(ctx context.Context, args []string) error {
 	fmt.Printf("Winner ID:        %s (%s)\n", res.Best.Candidate.ID, res.Best.Candidate.MutationOp)
 	fmt.Printf("Holdout Accuracy: %.2f%% -> %.2f%% (%+.2f%%)\n",
 		res.BaselineHoldout.Accuracy*100, res.BestHoldout.Accuracy*100, res.McNemar.DeltaAcc*100)
-	fmt.Printf("Prompt Tokens:    %d -> %d (%+.1f%%)\n",
-		res.Baseline.Candidate.TokenCount(), res.Best.Candidate.TokenCount(), res.TokenDeltaPct)
+	fmt.Printf("Prompt Tokens:    %d -> %d (%+.1f%%, est $%.2f saved / 1M calls)\n",
+		res.Baseline.Candidate.TokenCount(), res.Best.Candidate.TokenCount(), res.TokenDeltaPct, res.EstSavingsPer1MCalls)
 	fmt.Printf("Latency (P50/95): %.1fms / %.1fms\n", res.BestHoldout.P50LatencyMs, res.BestHoldout.P95LatencyMs)
 	fmt.Printf("McNemar Test:     chi2=%.4f p=%.6f method=%s significant=%t (alpha=%.2f)\n",
 		res.McNemar.ChiSquared, res.McNemar.PValue, res.McNemar.Method, res.McNemar.Significant, res.McNemar.Alpha)
@@ -499,7 +505,7 @@ func runEvaluate(ctx context.Context, args []string) error {
 	if promptPath == "" || datasetPath == "" {
 		return fmt.Errorf("--prompt and --dataset are required")
 	}
-	pBytes, err := os.ReadFile(promptPath)
+	cand, err := github.LoadPromptCandidate(promptPath)
 	if err != nil {
 		return err
 	}
@@ -518,7 +524,6 @@ func runEvaluate(ctx context.Context, args []string) error {
 		JSONMode:    jsonMode,
 		KeepResults: true,
 	})
-	cand := evaluator.PromptCandidate{ID: "eval", SystemPrompt: string(pBytes)}
 	rep := runner.Evaluate(ctx, "dataset", cand, dataset)
 	usage := tracker.Snapshot(prov.DefaultModel())
 
@@ -574,7 +579,7 @@ func runPrune(ctx context.Context, args []string) error {
 	if promptPath == "" || datasetPath == "" {
 		return fmt.Errorf("--prompt and --dataset are required")
 	}
-	pBytes, err := os.ReadFile(promptPath)
+	cand, err := github.LoadPromptCandidate(promptPath)
 	if err != nil {
 		return err
 	}
@@ -590,10 +595,7 @@ func runPrune(ctx context.Context, args []string) error {
 		Workers: workers,
 		Model:   prov.DefaultModel(),
 	})
-	res, err := evolve.PruneCandidate(ctx, evaluator.PromptCandidate{
-		ID:           "prune-target",
-		SystemPrompt: string(pBytes),
-	}, dataset, runner, tolerance)
+	res, err := evolve.PruneCandidate(ctx, cand, dataset, runner, tolerance)
 	if err != nil {
 		return err
 	}
@@ -643,11 +645,11 @@ func runStats(ctx context.Context, args []string) error {
 	if basePath == "" || candPath == "" || datasetPath == "" {
 		return fmt.Errorf("--baseline, --candidate, and --dataset are required")
 	}
-	baseBytes, err := os.ReadFile(basePath)
+	baseCand, err := github.LoadPromptCandidate(basePath)
 	if err != nil {
 		return err
 	}
-	candBytes, err := os.ReadFile(candPath)
+	candObj, err := github.LoadPromptCandidate(candPath)
 	if err != nil {
 		return err
 	}
@@ -663,8 +665,8 @@ func runStats(ctx context.Context, args []string) error {
 		Workers: workers,
 		Model:   prov.DefaultModel(),
 	})
-	bRep := runner.Evaluate(ctx, "stats", evaluator.PromptCandidate{ID: "baseline", SystemPrompt: string(baseBytes)}, dataset)
-	cRep := runner.Evaluate(ctx, "stats", evaluator.PromptCandidate{ID: "candidate", SystemPrompt: string(candBytes)}, dataset)
+	bRep := runner.Evaluate(ctx, "stats", baseCand, dataset)
+	cRep := runner.Evaluate(ctx, "stats", candObj, dataset)
 
 	mc, err := stats.ComputeMcNemar(bRep.PassVector, cRep.PassVector, alpha)
 	if err != nil {
@@ -734,11 +736,11 @@ func runMatrix(ctx context.Context, args []string) error {
 		return fmt.Errorf("--targets is required when promptevolve.yaml has no matrix targets")
 	}
 
-	baseBytes, err := os.ReadFile(basePath)
+	baseCand, err := github.LoadPromptCandidate(basePath)
 	if err != nil {
 		return err
 	}
-	candBytes, err := os.ReadFile(candPath)
+	candObj, err := github.LoadPromptCandidate(candPath)
 	if err != nil {
 		return err
 	}
@@ -751,8 +753,8 @@ func runMatrix(ctx context.Context, args []string) error {
 	tracker := &llm.UsageTracker{}
 	rep, err := evolve.EvaluateMatrix(
 		ctx,
-		evaluator.PromptCandidate{ID: "baseline", SystemPrompt: string(baseBytes)},
-		evaluator.PromptCandidate{ID: "candidate", SystemPrompt: string(candBytes)},
+		baseCand,
+		candObj,
 		dataset,
 		evaluator.MetricConfig{Kind: metricKind, SchemaPath: schemaPath, Regex: regexPat, Threshold: threshold},
 		targets,
@@ -943,6 +945,121 @@ func runCockpit(ctx context.Context, args []string) error {
 		defer cancel()
 		return srv.Shutdown(shutCtx)
 	}
+}
+
+func runDrift(ctx context.Context, args []string) error {
+	defaults, err := loadConfigDefaults(args)
+	if err != nil {
+		return err
+	}
+	fs := flag.NewFlagSet("drift", flag.ExitOnError)
+	var (
+		configFile  string
+		promptPath  string
+		baselineRun string
+		datasetPath string
+		metricKind  string
+		schemaPath  string
+		regexPat    string
+		threshold   float64
+		alpha       float64
+		workers     int
+		seed        int64
+		format      string
+		openIssue   bool
+		repo        string
+		dryRun      bool
+		pf          providerFlags
+	)
+	fs.StringVar(&configFile, "config", "", "Path to promptevolve.yaml")
+	fs.StringVar(&promptPath, "prompt", defaults.OutPath, "Path to deployed prompt (.prompt.yaml or .txt)")
+	fs.StringVar(&baselineRun, "baseline-run", defaults.DBPath, "Path to baseline evolution_run.json (required)")
+	fs.StringVar(&datasetPath, "dataset", defaults.Dataset, "Path to JSONL dataset (required)")
+	fs.StringVar(&metricKind, "metric", defaults.Metric, "Evaluation metric")
+	fs.StringVar(&schemaPath, "schema", defaults.Schema, "Path to JSON Schema file")
+	fs.StringVar(&regexPat, "regex", defaults.Regex, "Regex pattern")
+	fs.Float64Var(&threshold, "threshold", defaults.Threshold, "Threshold")
+	fs.Float64Var(&alpha, "alpha", 0.05, "McNemar drift alert significance threshold")
+	fs.IntVar(&workers, "workers", defaults.Workers, "Concurrent workers")
+	fs.Int64Var(&seed, "seed", defaults.Seed, "Split seed matching the baseline run")
+	fs.StringVar(&format, "format", "text", "Output format (text, json)")
+	fs.BoolVar(&openIssue, "github-issue", false, "Open a GitHub Issue if statistically significant drift is detected")
+	fs.StringVar(&repo, "repo", defaults.GitHub.Repo, "GitHub repository in owner/repo format")
+	fs.BoolVar(&dryRun, "dry-run", false, "Preview GitHub Issue without calling GitHub API")
+	registerProviderFlags(fs, &pf, defaults)
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if baselineRun == "" || datasetPath == "" {
+		return fmt.Errorf("--baseline-run and --dataset are required")
+	}
+
+	prevRun, err := store.LoadRun(baselineRun)
+	if err != nil {
+		return err
+	}
+	cand, err := github.LoadPromptCandidate(promptPath)
+	if err != nil {
+		return err
+	}
+	dataset, err := evaluator.LoadJSONL(datasetPath)
+	if err != nil {
+		return err
+	}
+	evalSlice := dataset
+	if len(prevRun.BestHoldout.PassVector) > 0 && len(prevRun.BestHoldout.PassVector) < len(dataset) {
+		_, _, holdout := evaluator.SplitDataset(dataset, 0.50, 0.25, 0.25, seed)
+		if len(holdout) == len(prevRun.BestHoldout.PassVector) {
+			evalSlice = holdout
+		}
+	}
+
+	prov, metric, _, err := buildProviderAndMetric(pf, metricKind, schemaPath, regexPat, threshold)
+	if err != nil {
+		return err
+	}
+	runner := evaluator.NewRunner(prov, metric, evaluator.RunnerConfig{
+		Workers: workers,
+		Model:   prov.DefaultModel(),
+	})
+
+	driftRep, err := evolve.CheckDrift(
+		ctx, cand, evalSlice, prevRun.BestHoldout.PassVector,
+		runner, prevRun.RunID, prov.DefaultModel(), alpha,
+	)
+	if err != nil {
+		return err
+	}
+
+	if strings.ToLower(format) == "json" {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(driftRep)
+	} else {
+		fmt.Printf("Drift Check (%s on %s): %s\n", driftRep.CandidateID, driftRep.Model, driftRep.Summary)
+		fmt.Printf("Accuracy: %.2f%% -> %.2f%% (%+.2f%%) | P95: %.1fms\n",
+			driftRep.BaselineAcc*100, driftRep.CurrentAcc*100, driftRep.DeltaAcc*100, driftRep.CurrentP95Ms)
+	}
+
+	if driftRep.Regressed && openIssue {
+		iss, iErr := github.CreateDriftIssue(ctx, github.IssueOptions{
+			Repo:   repo,
+			DryRun: dryRun,
+		}, driftRep)
+		if iErr != nil {
+			return fmt.Errorf("create drift issue: %w", iErr)
+		}
+		if iss.DryRun {
+			fmt.Printf("Drift Issue Dry-Run: %s\n", iss.Title)
+		} else {
+			fmt.Printf("Opened Drift Alert Issue #%d: %s\n", iss.Number, iss.HTMLURL)
+		}
+	}
+
+	if driftRep.Regressed {
+		return fmt.Errorf("prompt drift regression detected (p=%.5f < %.2f)", driftRep.McNemar.PValue, driftRep.McNemar.Alpha)
+	}
+	return nil
 }
 
 func printMemoryStats() {

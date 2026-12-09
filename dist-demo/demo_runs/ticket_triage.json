@@ -1,8 +1,8 @@
 {
   "run_id": "ticket_triage-v1",
-  "started_at": "2026-12-09T17:54:28.3147159Z",
-  "completed_at": "2026-12-09T17:54:28.4843866Z",
-  "duration_ms": 169,
+  "started_at": "2026-12-09T21:13:38.1017129Z",
+  "completed_at": "2026-12-09T21:13:38.2599023Z",
+  "duration_ms": 158,
   "dataset_total": 48,
   "train_count": 21,
   "val_count": 9,
@@ -24,10 +24,10 @@
       "mean_score": 0.3333333333333333,
       "prompt_tokens": 74,
       "fitness": 0.3188802083333333,
-      "avg_latency_ms": 3.619047619047619,
+      "avg_latency_ms": 3.238095238095238,
       "p50_latency_ms": 2,
-      "p95_latency_ms": 8,
-      "p99_latency_ms": 9,
+      "p95_latency_ms": 7,
+      "p99_latency_ms": 7,
       "total_prompt_tokens": 1848,
       "total_completion_tokens": 435,
       "estimated_cost_usd": 0.0005382,
@@ -73,7 +73,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 8,
+          "latency_ms": 6,
           "prompt_tokens": 89,
           "completion_tokens": 23
         },
@@ -85,7 +85,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 8,
+          "latency_ms": 7,
           "prompt_tokens": 89,
           "completion_tokens": 23
         },
@@ -97,7 +97,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 8,
+          "latency_ms": 6,
           "prompt_tokens": 88,
           "completion_tokens": 23
         },
@@ -108,7 +108,7 @@
           "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 8,
+          "latency_ms": 7,
           "prompt_tokens": 88,
           "completion_tokens": 17
         },
@@ -119,7 +119,7 @@
           "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 8,
+          "latency_ms": 6,
           "prompt_tokens": 89,
           "completion_tokens": 17
         },
@@ -143,7 +143,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 7,
+          "latency_ms": 6,
           "prompt_tokens": 86,
           "completion_tokens": 23
         },
@@ -155,7 +155,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 9,
+          "latency_ms": 6,
           "prompt_tokens": 87,
           "completion_tokens": 23
         },
@@ -167,7 +167,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 2,
+          "latency_ms": 3,
           "prompt_tokens": 90,
           "completion_tokens": 23
         },
@@ -179,7 +179,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 86,
           "completion_tokens": 23
         },
@@ -191,7 +191,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 86,
           "completion_tokens": 23
         },
@@ -225,7 +225,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 89,
           "completion_tokens": 15
         },
@@ -237,7 +237,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 2,
+          "latency_ms": 0,
           "prompt_tokens": 88,
           "completion_tokens": 23
         },
@@ -261,7 +261,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 1,
+          "latency_ms": 0,
           "prompt_tokens": 87,
           "completion_tokens": 23
         },
@@ -272,7 +272,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 89,
           "completion_tokens": 15
         },
@@ -295,7 +295,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 87,
           "completion_tokens": 16
         },
@@ -306,7 +306,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 87,
           "completion_tokens": 16
         }
@@ -322,10 +322,10 @@
       "mean_score": 0.1111111111111111,
       "prompt_tokens": 74,
       "fitness": 0.09665798611111111,
-      "avg_latency_ms": 1.3333333333333333,
-      "p50_latency_ms": 1,
-      "p95_latency_ms": 2,
-      "p99_latency_ms": 2,
+      "avg_latency_ms": 1.8888888888888888,
+      "p50_latency_ms": 2,
+      "p95_latency_ms": 3,
+      "p99_latency_ms": 3,
       "total_prompt_tokens": 792,
       "total_completion_tokens": 200,
       "estimated_cost_usd": 0.0002388,
@@ -359,7 +359,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 88,
           "completion_tokens": 23
         },
@@ -382,7 +382,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 86,
           "completion_tokens": 16
         },
@@ -406,7 +406,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 88,
           "completion_tokens": 23
         },
@@ -442,7 +442,7 @@
           "score": 0,
           "passed": false,
           "reason": "output is not valid JSON",
-          "latency_ms": 1,
+          "latency_ms": 3,
           "prompt_tokens": 88,
           "completion_tokens": 23
         },
@@ -481,7 +481,7 @@
       "mean_score": 1,
       "prompt_tokens": 47,
       "fitness": 0.9908203125,
-      "avg_latency_ms": 1.0476190476190477,
+      "avg_latency_ms": 1.0952380952380953,
       "p50_latency_ms": 1,
       "p95_latency_ms": 2,
       "p99_latency_ms": 2,
@@ -529,7 +529,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 2,
+          "latency_ms": 1,
           "prompt_tokens": 60,
           "completion_tokens": 15
         },
@@ -551,7 +551,7 @@
           "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 2,
+          "latency_ms": 1,
           "prompt_tokens": 59,
           "completion_tokens": 15
         },
@@ -562,7 +562,7 @@
           "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 2,
+          "latency_ms": 1,
           "prompt_tokens": 59,
           "completion_tokens": 17
         },
@@ -573,7 +573,7 @@
           "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 60,
           "completion_tokens": 17
         },
@@ -628,7 +628,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 57,
           "completion_tokens": 16
         },
@@ -639,7 +639,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "prompt_tokens": 57,
           "completion_tokens": 16
         },
@@ -650,7 +650,7 @@
           "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 0,
+          "latency_ms": 2,
           "prompt_tokens": 60,
           "completion_tokens": 17
         },
@@ -661,7 +661,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 0,
           "prompt_tokens": 60,
           "completion_tokens": 15
         },
@@ -694,7 +694,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 0,
+          "latency_ms": 1,
           "prompt_tokens": 57,
           "completion_tokens": 15
         },
@@ -705,7 +705,7 @@
           "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
           "score": 1,
           "passed": true,
-          "latency_ms": 1,
+          "latency_ms": 0,
           "prompt_tokens": 58,
           "completion_tokens": 16
         },
@@ -906,10 +906,10 @@
     "mean_score": 0.3333333333333333,
     "prompt_tokens": 74,
     "fitness": 0.3188802083333333,
-    "avg_latency_ms": 0.5555555555555556,
+    "avg_latency_ms": 0.9444444444444444,
     "p50_latency_ms": 1,
-    "p95_latency_ms": 1,
-    "p99_latency_ms": 1,
+    "p95_latency_ms": 3,
+    "p99_latency_ms": 3,
     "total_prompt_tokens": 1584,
     "total_completion_tokens": 375,
     "estimated_cost_usd": 0.00046259999999999997,
@@ -964,7 +964,7 @@
         "score": 0,
         "passed": false,
         "reason": "output is not valid JSON",
-        "latency_ms": 1,
+        "latency_ms": 2,
         "prompt_tokens": 86,
         "completion_tokens": 23
       },
@@ -975,7 +975,7 @@
         "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
         "score": 1,
         "passed": true,
-        "latency_ms": 1,
+        "latency_ms": 2,
         "prompt_tokens": 87,
         "completion_tokens": 17
       },
@@ -1045,7 +1045,7 @@
         "score": 0,
         "passed": false,
         "reason": "output is not valid JSON",
-        "latency_ms": 1,
+        "latency_ms": 2,
         "prompt_tokens": 92,
         "completion_tokens": 23
       },
@@ -1057,7 +1057,7 @@
         "score": 0,
         "passed": false,
         "reason": "output is not valid JSON",
-        "latency_ms": 1,
+        "latency_ms": 2,
         "prompt_tokens": 88,
         "completion_tokens": 23
       },
@@ -1068,7 +1068,7 @@
         "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
         "score": 1,
         "passed": true,
-        "latency_ms": 1,
+        "latency_ms": 3,
         "prompt_tokens": 87,
         "completion_tokens": 17
       },
@@ -1104,7 +1104,7 @@
         "score": 0,
         "passed": false,
         "reason": "output is not valid JSON",
-        "latency_ms": 1,
+        "latency_ms": 2,
         "prompt_tokens": 92,
         "completion_tokens": 23
       },
@@ -1166,7 +1166,7 @@
     "mean_score": 1,
     "prompt_tokens": 47,
     "fitness": 0.9908203125,
-    "avg_latency_ms": 0.8888888888888888,
+    "avg_latency_ms": 0.8333333333333334,
     "p50_latency_ms": 1,
     "p95_latency_ms": 2,
     "p99_latency_ms": 2,
@@ -1222,7 +1222,7 @@
         "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
         "score": 1,
         "passed": true,
-        "latency_ms": 2,
+        "latency_ms": 1,
         "prompt_tokens": 57,
         "completion_tokens": 16
       },
@@ -1434,7 +1434,7 @@
     "invariants_ok": true,
     "holdout_p95_ms": 2,
     "latency_ok": true,
-    "sweep_cost_usd": 0.01002165,
+    "sweep_cost_usd": 0.009944399999999999,
     "cost_ok": true,
     "passed_all": true
   },
@@ -1471,10 +1471,10 @@
             "mean_score": 0.3333333333333333,
             "prompt_tokens": 74,
             "fitness": 0.3188802083333333,
-            "avg_latency_ms": 3.619047619047619,
+            "avg_latency_ms": 3.238095238095238,
             "p50_latency_ms": 2,
-            "p95_latency_ms": 8,
-            "p99_latency_ms": 9,
+            "p95_latency_ms": 7,
+            "p99_latency_ms": 7,
             "total_prompt_tokens": 1848,
             "total_completion_tokens": 435,
             "estimated_cost_usd": 0.0005382,
@@ -1520,7 +1520,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 8,
+                "latency_ms": 6,
                 "prompt_tokens": 89,
                 "completion_tokens": 23
               },
@@ -1532,7 +1532,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 8,
+                "latency_ms": 7,
                 "prompt_tokens": 89,
                 "completion_tokens": 23
               },
@@ -1544,7 +1544,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 8,
+                "latency_ms": 6,
                 "prompt_tokens": 88,
                 "completion_tokens": 23
               },
@@ -1555,7 +1555,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 8,
+                "latency_ms": 7,
                 "prompt_tokens": 88,
                 "completion_tokens": 17
               },
@@ -1566,7 +1566,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 8,
+                "latency_ms": 6,
                 "prompt_tokens": 89,
                 "completion_tokens": 17
               },
@@ -1590,7 +1590,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 7,
+                "latency_ms": 6,
                 "prompt_tokens": 86,
                 "completion_tokens": 23
               },
@@ -1602,7 +1602,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 9,
+                "latency_ms": 6,
                 "prompt_tokens": 87,
                 "completion_tokens": 23
               },
@@ -1614,7 +1614,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 2,
+                "latency_ms": 3,
                 "prompt_tokens": 90,
                 "completion_tokens": 23
               },
@@ -1626,7 +1626,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 86,
                 "completion_tokens": 23
               },
@@ -1638,7 +1638,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 86,
                 "completion_tokens": 23
               },
@@ -1672,7 +1672,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 89,
                 "completion_tokens": 15
               },
@@ -1684,7 +1684,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 2,
+                "latency_ms": 0,
                 "prompt_tokens": 88,
                 "completion_tokens": 23
               },
@@ -1708,7 +1708,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 87,
                 "completion_tokens": 23
               },
@@ -1719,7 +1719,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 89,
                 "completion_tokens": 15
               },
@@ -1742,7 +1742,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 87,
                 "completion_tokens": 16
               },
@@ -1753,7 +1753,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 87,
                 "completion_tokens": 16
               }
@@ -1769,10 +1769,10 @@
             "mean_score": 0.1111111111111111,
             "prompt_tokens": 74,
             "fitness": 0.09665798611111111,
-            "avg_latency_ms": 1.3333333333333333,
-            "p50_latency_ms": 1,
-            "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "avg_latency_ms": 1.8888888888888888,
+            "p50_latency_ms": 2,
+            "p95_latency_ms": 3,
+            "p99_latency_ms": 3,
             "total_prompt_tokens": 792,
             "total_completion_tokens": 200,
             "estimated_cost_usd": 0.0002388,
@@ -1806,7 +1806,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 88,
                 "completion_tokens": 23
               },
@@ -1829,7 +1829,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 86,
                 "completion_tokens": 16
               },
@@ -1853,7 +1853,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 88,
                 "completion_tokens": 23
               },
@@ -1889,7 +1889,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "output is not valid JSON",
-                "latency_ms": 1,
+                "latency_ms": 3,
                 "prompt_tokens": 88,
                 "completion_tokens": 23
               },
@@ -1928,10 +1928,10 @@
             "mean_score": 0.8571428571428571,
             "prompt_tokens": 43,
             "fitness": 0.8487444196428571,
-            "avg_latency_ms": 2.2857142857142856,
-            "p50_latency_ms": 2,
-            "p95_latency_ms": 5,
-            "p99_latency_ms": 6,
+            "avg_latency_ms": 1.0952380952380953,
+            "p50_latency_ms": 1,
+            "p95_latency_ms": 2,
+            "p99_latency_ms": 2,
             "total_prompt_tokens": 1239,
             "total_completion_tokens": 316,
             "estimated_cost_usd": 0.00037545,
@@ -1976,7 +1976,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 4,
+                "latency_ms": 1,
                 "prompt_tokens": 60,
                 "completion_tokens": 15
               },
@@ -1987,7 +1987,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 4,
+                "latency_ms": 2,
                 "prompt_tokens": 60,
                 "completion_tokens": 16
               },
@@ -1998,7 +1998,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 59,
                 "completion_tokens": 15
               },
@@ -2010,7 +2010,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "$: missing required field \"category\"",
-                "latency_ms": 4,
+                "latency_ms": 2,
                 "prompt_tokens": 59,
                 "completion_tokens": 11
               },
@@ -2021,7 +2021,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 4,
+                "latency_ms": 2,
                 "prompt_tokens": 60,
                 "completion_tokens": 17
               },
@@ -2032,7 +2032,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 6,
+                "latency_ms": 1,
                 "prompt_tokens": 59,
                 "completion_tokens": 15
               },
@@ -2043,7 +2043,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 4,
+                "latency_ms": 2,
                 "prompt_tokens": 57,
                 "completion_tokens": 15
               },
@@ -2054,7 +2054,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 5,
+                "latency_ms": 2,
                 "prompt_tokens": 58,
                 "completion_tokens": 16
               },
@@ -2065,7 +2065,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 61,
                 "completion_tokens": 16
               },
@@ -2076,7 +2076,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 57,
                 "completion_tokens": 16
               },
@@ -2143,7 +2143,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 57,
                 "completion_tokens": 15
               },
@@ -2154,7 +2154,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 0,
                 "prompt_tokens": 58,
                 "completion_tokens": 16
               },
@@ -2215,8 +2215,8 @@
             "mean_score": 0.7777777777777778,
             "prompt_tokens": 43,
             "fitness": 0.7693793402777778,
-            "avg_latency_ms": 1.1111111111111112,
-            "p50_latency_ms": 1,
+            "avg_latency_ms": 1.7777777777777777,
+            "p50_latency_ms": 2,
             "p95_latency_ms": 2,
             "p99_latency_ms": 2,
             "total_prompt_tokens": 531,
@@ -2273,7 +2273,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 57,
                 "completion_tokens": 16
               },
@@ -2285,7 +2285,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "$: missing required field \"category\"",
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 59,
                 "completion_tokens": 11
               },
@@ -2296,7 +2296,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 59,
                 "completion_tokens": 17
               },
@@ -2307,7 +2307,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 59,
                 "completion_tokens": 16
               },
@@ -2318,7 +2318,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 59,
                 "completion_tokens": 16
               },
@@ -2330,7 +2330,7 @@
                 "score": 0,
                 "passed": false,
                 "reason": "$: missing required field \"category\"",
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 59,
                 "completion_tokens": 11
               },
@@ -2368,10 +2368,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 1.2857142857142858,
+            "avg_latency_ms": 0.8095238095238095,
             "p50_latency_ms": 1,
-            "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 1344,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.00039959999999999996,
@@ -2416,7 +2416,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -2427,7 +2427,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 16
               },
@@ -2449,7 +2449,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -2460,7 +2460,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -2471,7 +2471,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -2482,7 +2482,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 15
               },
@@ -2493,7 +2493,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -2537,7 +2537,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -2592,7 +2592,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -2603,7 +2603,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -2625,7 +2625,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -2636,7 +2636,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               }
@@ -2652,10 +2652,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 2.6666666666666665,
-            "p50_latency_ms": 3,
-            "p95_latency_ms": 3,
-            "p99_latency_ms": 3,
+            "avg_latency_ms": 0.8888888888888888,
+            "p50_latency_ms": 1,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 576,
             "total_completion_tokens": 144,
             "estimated_cost_usd": 0.0001728,
@@ -2688,7 +2688,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -2710,7 +2710,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -2721,7 +2721,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -2732,7 +2732,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -2743,7 +2743,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -2754,7 +2754,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -2765,7 +2765,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -2776,7 +2776,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               }
@@ -2803,10 +2803,10 @@
             "mean_score": 1,
             "prompt_tokens": 60,
             "fitness": 0.98828125,
-            "avg_latency_ms": 1.0476190476190477,
-            "p50_latency_ms": 1,
+            "avg_latency_ms": 1.5238095238095237,
+            "p50_latency_ms": 2,
             "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p99_latency_ms": 3,
             "total_prompt_tokens": 1344,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.00039959999999999996,
@@ -2851,7 +2851,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -2862,7 +2862,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 65,
                 "completion_tokens": 16
               },
@@ -2873,7 +2873,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -2884,7 +2884,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -2906,7 +2906,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 3,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -2939,7 +2939,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 66,
                 "completion_tokens": 16
               },
@@ -2950,7 +2950,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -2961,7 +2961,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -2972,7 +2972,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -3027,7 +3027,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -3038,7 +3038,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -3049,7 +3049,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 67,
                 "completion_tokens": 16
               },
@@ -3156,7 +3156,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -3178,7 +3178,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -3252,10 +3252,10 @@
             "mean_score": 1,
             "prompt_tokens": 219,
             "fitness": 0.9572265625,
-            "avg_latency_ms": 1.2380952380952381,
-            "p50_latency_ms": 1,
+            "avg_latency_ms": 1.4285714285714286,
+            "p50_latency_ms": 2,
             "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p99_latency_ms": 4,
             "total_prompt_tokens": 4389,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.0008563499999999999,
@@ -3311,7 +3311,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 4,
                 "prompt_tokens": 210,
                 "completion_tokens": 16
               },
@@ -3355,7 +3355,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 209,
                 "completion_tokens": 15
               },
@@ -3377,7 +3377,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 208,
                 "completion_tokens": 16
               },
@@ -3388,7 +3388,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 211,
                 "completion_tokens": 16
               },
@@ -3399,7 +3399,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 207,
                 "completion_tokens": 16
               },
@@ -3410,7 +3410,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 207,
                 "completion_tokens": 16
               },
@@ -3421,7 +3421,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 2,
                 "prompt_tokens": 210,
                 "completion_tokens": 17
               },
@@ -3432,7 +3432,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 210,
                 "completion_tokens": 15
               },
@@ -3443,7 +3443,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 210,
                 "completion_tokens": 15
               },
@@ -3465,7 +3465,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 207,
                 "completion_tokens": 15
               },
@@ -3668,7 +3668,7 @@
           }
         }
       ],
-      "elapsed_ms": 49
+      "elapsed_ms": 43
     },
     {
       "generation": 1,
@@ -3704,10 +3704,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 1.2857142857142858,
+            "avg_latency_ms": 0.8095238095238095,
             "p50_latency_ms": 1,
-            "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 1344,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.00039959999999999996,
@@ -3752,7 +3752,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -3763,7 +3763,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 16
               },
@@ -3785,7 +3785,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -3796,7 +3796,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -3807,7 +3807,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -3818,7 +3818,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 15
               },
@@ -3829,7 +3829,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -3873,7 +3873,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -3928,7 +3928,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -3939,7 +3939,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -3961,7 +3961,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -3972,7 +3972,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               }
@@ -3988,10 +3988,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 2.6666666666666665,
-            "p50_latency_ms": 3,
-            "p95_latency_ms": 3,
-            "p99_latency_ms": 3,
+            "avg_latency_ms": 0.8888888888888888,
+            "p50_latency_ms": 1,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 576,
             "total_completion_tokens": 144,
             "estimated_cost_usd": 0.0001728,
@@ -4024,7 +4024,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -4046,7 +4046,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -4057,7 +4057,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -4068,7 +4068,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -4079,7 +4079,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -4090,7 +4090,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -4101,7 +4101,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -4112,7 +4112,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               }
@@ -4139,10 +4139,10 @@
             "mean_score": 1,
             "prompt_tokens": 60,
             "fitness": 0.98828125,
-            "avg_latency_ms": 1.0476190476190477,
-            "p50_latency_ms": 1,
+            "avg_latency_ms": 1.5238095238095237,
+            "p50_latency_ms": 2,
             "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p99_latency_ms": 3,
             "total_prompt_tokens": 1344,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.00039959999999999996,
@@ -4187,7 +4187,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -4198,7 +4198,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 65,
                 "completion_tokens": 16
               },
@@ -4209,7 +4209,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -4220,7 +4220,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -4242,7 +4242,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 3,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -4275,7 +4275,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 66,
                 "completion_tokens": 16
               },
@@ -4286,7 +4286,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -4297,7 +4297,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -4308,7 +4308,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -4363,7 +4363,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -4374,7 +4374,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -4385,7 +4385,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 67,
                 "completion_tokens": 16
               },
@@ -4492,7 +4492,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -4514,7 +4514,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -4659,7 +4659,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 3,
                 "prompt_tokens": 191,
                 "completion_tokens": 15
               },
@@ -4681,7 +4681,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 2,
                 "prompt_tokens": 192,
                 "completion_tokens": 17
               },
@@ -4692,7 +4692,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 2,
                 "prompt_tokens": 191,
                 "completion_tokens": 15
               },
@@ -4703,7 +4703,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 2,
                 "prompt_tokens": 189,
                 "completion_tokens": 15
               },
@@ -4758,7 +4758,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 0,
                 "prompt_tokens": 192,
                 "completion_tokens": 17
               },
@@ -4791,7 +4791,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 2,
                 "prompt_tokens": 191,
                 "completion_tokens": 15
               },
@@ -4835,7 +4835,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 194,
                 "completion_tokens": 16
               },
@@ -4846,7 +4846,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 190,
                 "completion_tokens": 16
               },
@@ -4873,10 +4873,10 @@
             "mean_score": 1,
             "prompt_tokens": 208,
             "fitness": 0.959375,
-            "avg_latency_ms": 1.7777777777777777,
+            "avg_latency_ms": 1.5555555555555556,
             "p50_latency_ms": 2,
-            "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p95_latency_ms": 3,
+            "p99_latency_ms": 3,
             "total_prompt_tokens": 1719,
             "total_completion_tokens": 144,
             "estimated_cost_usd": 0.00034425,
@@ -4909,7 +4909,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 191,
                 "completion_tokens": 16
               },
@@ -4942,7 +4942,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 191,
                 "completion_tokens": 16
               },
@@ -4975,7 +4975,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 191,
                 "completion_tokens": 16
               },
@@ -4997,7 +4997,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 3,
                 "prompt_tokens": 191,
                 "completion_tokens": 15
               }
@@ -5038,10 +5038,10 @@
             "mean_score": 1,
             "prompt_tokens": 188,
             "fitness": 0.96328125,
-            "avg_latency_ms": 1.4761904761904763,
-            "p50_latency_ms": 2,
-            "p95_latency_ms": 3,
-            "p99_latency_ms": 3,
+            "avg_latency_ms": 1.1428571428571428,
+            "p50_latency_ms": 1,
+            "p95_latency_ms": 2,
+            "p99_latency_ms": 2,
             "total_prompt_tokens": 3780,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.0007650000000000001,
@@ -5119,7 +5119,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 180,
                 "completion_tokens": 17
               },
@@ -5163,7 +5163,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 179,
                 "completion_tokens": 16
               },
@@ -5174,7 +5174,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 2,
                 "prompt_tokens": 182,
                 "completion_tokens": 16
               },
@@ -5196,7 +5196,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 178,
                 "completion_tokens": 16
               },
@@ -5207,7 +5207,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 181,
                 "completion_tokens": 17
               },
@@ -5251,7 +5251,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 178,
                 "completion_tokens": 15
               },
@@ -5273,7 +5273,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 181,
                 "completion_tokens": 15
               },
@@ -5295,7 +5295,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 179,
                 "completion_tokens": 16
               },
@@ -5474,10 +5474,10 @@
             "mean_score": 1,
             "prompt_tokens": 63,
             "fitness": 0.9876953125,
-            "avg_latency_ms": 1.0952380952380953,
-            "p50_latency_ms": 1,
-            "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "avg_latency_ms": 1.619047619047619,
+            "p50_latency_ms": 2,
+            "p95_latency_ms": 3,
+            "p99_latency_ms": 3,
             "total_prompt_tokens": 1470,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.0004185,
@@ -5522,7 +5522,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 71,
                 "completion_tokens": 15
               },
@@ -5533,7 +5533,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 71,
                 "completion_tokens": 16
               },
@@ -5566,7 +5566,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 71,
                 "completion_tokens": 17
               },
@@ -5577,7 +5577,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 70,
                 "completion_tokens": 15
               },
@@ -5588,7 +5588,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 68,
                 "completion_tokens": 15
               },
@@ -5599,7 +5599,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 69,
                 "completion_tokens": 16
               },
@@ -5632,7 +5632,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 3,
                 "prompt_tokens": 68,
                 "completion_tokens": 16
               },
@@ -5676,7 +5676,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 0,
                 "prompt_tokens": 70,
                 "completion_tokens": 15
               },
@@ -5698,7 +5698,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 69,
                 "completion_tokens": 16
               },
@@ -5709,7 +5709,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 3,
                 "prompt_tokens": 71,
                 "completion_tokens": 15
               },
@@ -5720,7 +5720,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 73,
                 "completion_tokens": 16
               },
@@ -5731,7 +5731,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 69,
                 "completion_tokens": 16
               },
@@ -5742,7 +5742,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 69,
                 "completion_tokens": 16
               }
@@ -5758,10 +5758,10 @@
             "mean_score": 1,
             "prompt_tokens": 63,
             "fitness": 0.9876953125,
-            "avg_latency_ms": 0.8888888888888888,
+            "avg_latency_ms": 1,
             "p50_latency_ms": 1,
-            "p95_latency_ms": 1,
-            "p99_latency_ms": 1,
+            "p95_latency_ms": 2,
+            "p99_latency_ms": 2,
             "total_prompt_tokens": 630,
             "total_completion_tokens": 144,
             "estimated_cost_usd": 0.0001809,
@@ -5849,7 +5849,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 70,
                 "completion_tokens": 16
               },
@@ -5923,10 +5923,10 @@
             "mean_score": 1,
             "prompt_tokens": 205,
             "fitness": 0.9599609375,
-            "avg_latency_ms": 1.6666666666666667,
-            "p50_latency_ms": 2,
-            "p95_latency_ms": 3,
-            "p99_latency_ms": 3,
+            "avg_latency_ms": 1.1428571428571428,
+            "p50_latency_ms": 1,
+            "p95_latency_ms": 2,
+            "p99_latency_ms": 2,
             "total_prompt_tokens": 3885,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.00078075,
@@ -5971,7 +5971,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 186,
                 "completion_tokens": 15
               },
@@ -5982,7 +5982,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 186,
                 "completion_tokens": 16
               },
@@ -5993,7 +5993,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 15
               },
@@ -6004,7 +6004,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 17
               },
@@ -6015,7 +6015,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 186,
                 "completion_tokens": 17
               },
@@ -6026,7 +6026,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 15
               },
@@ -6048,7 +6048,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 2,
                 "prompt_tokens": 184,
                 "completion_tokens": 16
               },
@@ -6059,7 +6059,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 187,
                 "completion_tokens": 16
               },
@@ -6081,7 +6081,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 183,
                 "completion_tokens": 16
               },
@@ -6092,7 +6092,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 0,
                 "prompt_tokens": 186,
                 "completion_tokens": 17
               },
@@ -6103,7 +6103,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 186,
                 "completion_tokens": 15
               },
@@ -6136,7 +6136,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 183,
                 "completion_tokens": 15
               },
@@ -6147,7 +6147,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 2,
                 "prompt_tokens": 184,
                 "completion_tokens": 16
               },
@@ -6169,7 +6169,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 188,
                 "completion_tokens": 16
               },
@@ -6180,7 +6180,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 184,
                 "completion_tokens": 16
               },
@@ -6191,7 +6191,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 184,
                 "completion_tokens": 16
               }
@@ -6207,10 +6207,10 @@
             "mean_score": 1,
             "prompt_tokens": 205,
             "fitness": 0.9599609375,
-            "avg_latency_ms": 1.5555555555555556,
+            "avg_latency_ms": 1.2222222222222223,
             "p50_latency_ms": 1,
-            "p95_latency_ms": 3,
-            "p99_latency_ms": 3,
+            "p95_latency_ms": 2,
+            "p99_latency_ms": 2,
             "total_prompt_tokens": 1665,
             "total_completion_tokens": 144,
             "estimated_cost_usd": 0.00033614999999999996,
@@ -6243,7 +6243,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 2,
                 "prompt_tokens": 185,
                 "completion_tokens": 16
               },
@@ -6265,7 +6265,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 183,
                 "completion_tokens": 16
               },
@@ -6276,7 +6276,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 185,
                 "completion_tokens": 16
               },
@@ -6287,7 +6287,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 17
               },
@@ -6298,7 +6298,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 16
               },
@@ -6309,7 +6309,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 16
               },
@@ -6339,7 +6339,7 @@
           }
         }
       ],
-      "elapsed_ms": 55
+      "elapsed_ms": 54
     },
     {
       "generation": 2,
@@ -6375,10 +6375,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 1.2857142857142858,
+            "avg_latency_ms": 0.8095238095238095,
             "p50_latency_ms": 1,
-            "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 1344,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.00039959999999999996,
@@ -6423,7 +6423,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -6434,7 +6434,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 16
               },
@@ -6456,7 +6456,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -6467,7 +6467,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -6478,7 +6478,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -6489,7 +6489,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 15
               },
@@ -6500,7 +6500,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -6544,7 +6544,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -6599,7 +6599,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -6610,7 +6610,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -6632,7 +6632,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -6643,7 +6643,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               }
@@ -6659,10 +6659,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 2.6666666666666665,
-            "p50_latency_ms": 3,
-            "p95_latency_ms": 3,
-            "p99_latency_ms": 3,
+            "avg_latency_ms": 0.8888888888888888,
+            "p50_latency_ms": 1,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 576,
             "total_completion_tokens": 144,
             "estimated_cost_usd": 0.0001728,
@@ -6695,7 +6695,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -6717,7 +6717,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -6728,7 +6728,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -6739,7 +6739,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -6750,7 +6750,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -6761,7 +6761,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -6772,7 +6772,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -6783,7 +6783,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               }
@@ -6810,10 +6810,10 @@
             "mean_score": 1,
             "prompt_tokens": 60,
             "fitness": 0.98828125,
-            "avg_latency_ms": 1.0476190476190477,
-            "p50_latency_ms": 1,
+            "avg_latency_ms": 1.5238095238095237,
+            "p50_latency_ms": 2,
             "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p99_latency_ms": 3,
             "total_prompt_tokens": 1344,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.00039959999999999996,
@@ -6858,7 +6858,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -6869,7 +6869,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 65,
                 "completion_tokens": 16
               },
@@ -6880,7 +6880,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -6891,7 +6891,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -6913,7 +6913,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 3,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -6946,7 +6946,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 66,
                 "completion_tokens": 16
               },
@@ -6957,7 +6957,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -6968,7 +6968,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -6979,7 +6979,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -7034,7 +7034,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -7045,7 +7045,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -7056,7 +7056,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 67,
                 "completion_tokens": 16
               },
@@ -7163,7 +7163,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -7185,7 +7185,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -7259,7 +7259,7 @@
             "mean_score": 1,
             "prompt_tokens": 199,
             "fitness": 0.9611328125,
-            "avg_latency_ms": 1.2380952380952381,
+            "avg_latency_ms": 0.9523809523809523,
             "p50_latency_ms": 1,
             "p95_latency_ms": 2,
             "p99_latency_ms": 2,
@@ -7329,7 +7329,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 15
               },
@@ -7340,7 +7340,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 17
               },
@@ -7351,7 +7351,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 186,
                 "completion_tokens": 17
               },
@@ -7362,7 +7362,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 15
               },
@@ -7373,7 +7373,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 183,
                 "completion_tokens": 15
               },
@@ -7384,7 +7384,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 184,
                 "completion_tokens": 16
               },
@@ -7395,7 +7395,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 187,
                 "completion_tokens": 16
               },
@@ -7439,7 +7439,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 186,
                 "completion_tokens": 15
               },
@@ -7483,7 +7483,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 184,
                 "completion_tokens": 16
               },
@@ -7494,7 +7494,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 186,
                 "completion_tokens": 15
               },
@@ -7543,8 +7543,8 @@
             "mean_score": 1,
             "prompt_tokens": 199,
             "fitness": 0.9611328125,
-            "avg_latency_ms": 1.4444444444444444,
-            "p50_latency_ms": 2,
+            "avg_latency_ms": 1.3333333333333333,
+            "p50_latency_ms": 1,
             "p95_latency_ms": 2,
             "p99_latency_ms": 2,
             "total_prompt_tokens": 1665,
@@ -7612,7 +7612,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 16
               },
@@ -7623,7 +7623,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 2,
                 "prompt_tokens": 185,
                 "completion_tokens": 17
               },
@@ -7634,7 +7634,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 185,
                 "completion_tokens": 16
               },
@@ -7675,7 +7675,7 @@
           }
         }
       ],
-      "elapsed_ms": 21
+      "elapsed_ms": 17
     },
     {
       "generation": 3,
@@ -7711,10 +7711,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 1.2857142857142858,
+            "avg_latency_ms": 0.8095238095238095,
             "p50_latency_ms": 1,
-            "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 1344,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.00039959999999999996,
@@ -7759,7 +7759,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -7770,7 +7770,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 16
               },
@@ -7792,7 +7792,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -7803,7 +7803,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -7814,7 +7814,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -7825,7 +7825,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 15
               },
@@ -7836,7 +7836,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -7880,7 +7880,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -7935,7 +7935,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -7946,7 +7946,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -7968,7 +7968,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -7979,7 +7979,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               }
@@ -7995,10 +7995,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 2.6666666666666665,
-            "p50_latency_ms": 3,
-            "p95_latency_ms": 3,
-            "p99_latency_ms": 3,
+            "avg_latency_ms": 0.8888888888888888,
+            "p50_latency_ms": 1,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 576,
             "total_completion_tokens": 144,
             "estimated_cost_usd": 0.0001728,
@@ -8031,7 +8031,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8053,7 +8053,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -8064,7 +8064,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8075,7 +8075,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -8086,7 +8086,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8097,7 +8097,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8108,7 +8108,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8119,7 +8119,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               }
@@ -8163,10 +8163,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 1.2857142857142858,
+            "avg_latency_ms": 0.8095238095238095,
             "p50_latency_ms": 1,
-            "p95_latency_ms": 2,
-            "p99_latency_ms": 2,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 1344,
             "total_completion_tokens": 330,
             "estimated_cost_usd": 0.00039959999999999996,
@@ -8211,7 +8211,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -8222,7 +8222,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 16
               },
@@ -8244,7 +8244,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -8255,7 +8255,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -8266,7 +8266,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               },
@@ -8277,7 +8277,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 15
               },
@@ -8288,7 +8288,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -8332,7 +8332,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 0,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 17
               },
@@ -8387,7 +8387,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 1,
+                "latency_ms": 0,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -8398,7 +8398,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 65,
                 "completion_tokens": 15
               },
@@ -8420,7 +8420,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               },
@@ -8431,7 +8431,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 2,
+                "latency_ms": 1,
                 "prompt_tokens": 63,
                 "completion_tokens": 16
               }
@@ -8447,10 +8447,10 @@
             "mean_score": 1,
             "prompt_tokens": 54,
             "fitness": 0.989453125,
-            "avg_latency_ms": 2.6666666666666665,
-            "p50_latency_ms": 3,
-            "p95_latency_ms": 3,
-            "p99_latency_ms": 3,
+            "avg_latency_ms": 0.8888888888888888,
+            "p50_latency_ms": 1,
+            "p95_latency_ms": 1,
+            "p99_latency_ms": 1,
             "total_prompt_tokens": 576,
             "total_completion_tokens": 144,
             "estimated_cost_usd": 0.0001728,
@@ -8483,7 +8483,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8505,7 +8505,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 62,
                 "completion_tokens": 16
               },
@@ -8516,7 +8516,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8527,7 +8527,7 @@
                 "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 17
               },
@@ -8538,7 +8538,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8549,7 +8549,7 @@
                 "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8560,7 +8560,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 16
               },
@@ -8571,7 +8571,7 @@
                 "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
                 "score": 1,
                 "passed": true,
-                "latency_ms": 3,
+                "latency_ms": 1,
                 "prompt_tokens": 64,
                 "completion_tokens": 15
               }
@@ -8600,10 +8600,10 @@
         "mean_score": 0.3333333333333333,
         "prompt_tokens": 74,
         "fitness": 0.3188802083333333,
-        "avg_latency_ms": 3.619047619047619,
+        "avg_latency_ms": 3.238095238095238,
         "p50_latency_ms": 2,
-        "p95_latency_ms": 8,
-        "p99_latency_ms": 9,
+        "p95_latency_ms": 7,
+        "p99_latency_ms": 7,
         "total_prompt_tokens": 1848,
         "total_completion_tokens": 435,
         "estimated_cost_usd": 0.0005382,
@@ -8649,7 +8649,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 8,
+            "latency_ms": 6,
             "prompt_tokens": 89,
             "completion_tokens": 23
           },
@@ -8661,7 +8661,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 8,
+            "latency_ms": 7,
             "prompt_tokens": 89,
             "completion_tokens": 23
           },
@@ -8673,7 +8673,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 8,
+            "latency_ms": 6,
             "prompt_tokens": 88,
             "completion_tokens": 23
           },
@@ -8684,7 +8684,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 8,
+            "latency_ms": 7,
             "prompt_tokens": 88,
             "completion_tokens": 17
           },
@@ -8695,7 +8695,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 8,
+            "latency_ms": 6,
             "prompt_tokens": 89,
             "completion_tokens": 17
           },
@@ -8719,7 +8719,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 7,
+            "latency_ms": 6,
             "prompt_tokens": 86,
             "completion_tokens": 23
           },
@@ -8731,7 +8731,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 9,
+            "latency_ms": 6,
             "prompt_tokens": 87,
             "completion_tokens": 23
           },
@@ -8743,7 +8743,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 2,
+            "latency_ms": 3,
             "prompt_tokens": 90,
             "completion_tokens": 23
           },
@@ -8755,7 +8755,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 86,
             "completion_tokens": 23
           },
@@ -8767,7 +8767,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 86,
             "completion_tokens": 23
           },
@@ -8801,7 +8801,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 89,
             "completion_tokens": 15
           },
@@ -8813,7 +8813,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 2,
+            "latency_ms": 0,
             "prompt_tokens": 88,
             "completion_tokens": 23
           },
@@ -8837,7 +8837,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 1,
+            "latency_ms": 0,
             "prompt_tokens": 87,
             "completion_tokens": 23
           },
@@ -8848,7 +8848,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 89,
             "completion_tokens": 15
           },
@@ -8871,7 +8871,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 87,
             "completion_tokens": 16
           },
@@ -8882,7 +8882,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 87,
             "completion_tokens": 16
           }
@@ -8898,10 +8898,10 @@
         "mean_score": 0.1111111111111111,
         "prompt_tokens": 74,
         "fitness": 0.09665798611111111,
-        "avg_latency_ms": 1.3333333333333333,
-        "p50_latency_ms": 1,
-        "p95_latency_ms": 2,
-        "p99_latency_ms": 2,
+        "avg_latency_ms": 1.8888888888888888,
+        "p50_latency_ms": 2,
+        "p95_latency_ms": 3,
+        "p99_latency_ms": 3,
         "total_prompt_tokens": 792,
         "total_completion_tokens": 200,
         "estimated_cost_usd": 0.0002388,
@@ -8935,7 +8935,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 88,
             "completion_tokens": 23
           },
@@ -8958,7 +8958,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 86,
             "completion_tokens": 16
           },
@@ -8982,7 +8982,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 88,
             "completion_tokens": 23
           },
@@ -9018,7 +9018,7 @@
             "score": 0,
             "passed": false,
             "reason": "output is not valid JSON",
-            "latency_ms": 1,
+            "latency_ms": 3,
             "prompt_tokens": 88,
             "completion_tokens": 23
           },
@@ -9057,10 +9057,10 @@
         "mean_score": 0.8571428571428571,
         "prompt_tokens": 43,
         "fitness": 0.8487444196428571,
-        "avg_latency_ms": 2.2857142857142856,
-        "p50_latency_ms": 2,
-        "p95_latency_ms": 5,
-        "p99_latency_ms": 6,
+        "avg_latency_ms": 1.0952380952380953,
+        "p50_latency_ms": 1,
+        "p95_latency_ms": 2,
+        "p99_latency_ms": 2,
         "total_prompt_tokens": 1239,
         "total_completion_tokens": 316,
         "estimated_cost_usd": 0.00037545,
@@ -9105,7 +9105,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 4,
+            "latency_ms": 1,
             "prompt_tokens": 60,
             "completion_tokens": 15
           },
@@ -9116,7 +9116,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 4,
+            "latency_ms": 2,
             "prompt_tokens": 60,
             "completion_tokens": 16
           },
@@ -9127,7 +9127,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 59,
             "completion_tokens": 15
           },
@@ -9139,7 +9139,7 @@
             "score": 0,
             "passed": false,
             "reason": "$: missing required field \"category\"",
-            "latency_ms": 4,
+            "latency_ms": 2,
             "prompt_tokens": 59,
             "completion_tokens": 11
           },
@@ -9150,7 +9150,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 4,
+            "latency_ms": 2,
             "prompt_tokens": 60,
             "completion_tokens": 17
           },
@@ -9161,7 +9161,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 6,
+            "latency_ms": 1,
             "prompt_tokens": 59,
             "completion_tokens": 15
           },
@@ -9172,7 +9172,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 4,
+            "latency_ms": 2,
             "prompt_tokens": 57,
             "completion_tokens": 15
           },
@@ -9183,7 +9183,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 5,
+            "latency_ms": 2,
             "prompt_tokens": 58,
             "completion_tokens": 16
           },
@@ -9194,7 +9194,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 61,
             "completion_tokens": 16
           },
@@ -9205,7 +9205,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 57,
             "completion_tokens": 16
           },
@@ -9272,7 +9272,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 1,
             "prompt_tokens": 57,
             "completion_tokens": 15
           },
@@ -9283,7 +9283,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 0,
             "prompt_tokens": 58,
             "completion_tokens": 16
           },
@@ -9344,8 +9344,8 @@
         "mean_score": 0.7777777777777778,
         "prompt_tokens": 43,
         "fitness": 0.7693793402777778,
-        "avg_latency_ms": 1.1111111111111112,
-        "p50_latency_ms": 1,
+        "avg_latency_ms": 1.7777777777777777,
+        "p50_latency_ms": 2,
         "p95_latency_ms": 2,
         "p99_latency_ms": 2,
         "total_prompt_tokens": 531,
@@ -9402,7 +9402,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 57,
             "completion_tokens": 16
           },
@@ -9414,7 +9414,7 @@
             "score": 0,
             "passed": false,
             "reason": "$: missing required field \"category\"",
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 59,
             "completion_tokens": 11
           },
@@ -9425,7 +9425,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 59,
             "completion_tokens": 17
           },
@@ -9436,7 +9436,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 59,
             "completion_tokens": 16
           },
@@ -9447,7 +9447,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 59,
             "completion_tokens": 16
           },
@@ -9459,7 +9459,7 @@
             "score": 0,
             "passed": false,
             "reason": "$: missing required field \"category\"",
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 59,
             "completion_tokens": 11
           },
@@ -9497,10 +9497,10 @@
         "mean_score": 1,
         "prompt_tokens": 54,
         "fitness": 0.989453125,
-        "avg_latency_ms": 1.2857142857142858,
+        "avg_latency_ms": 0.8095238095238095,
         "p50_latency_ms": 1,
-        "p95_latency_ms": 2,
-        "p99_latency_ms": 2,
+        "p95_latency_ms": 1,
+        "p99_latency_ms": 1,
         "total_prompt_tokens": 1344,
         "total_completion_tokens": 330,
         "estimated_cost_usd": 0.00039959999999999996,
@@ -9545,7 +9545,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 65,
             "completion_tokens": 15
           },
@@ -9556,7 +9556,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 65,
             "completion_tokens": 16
           },
@@ -9578,7 +9578,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 17
           },
@@ -9589,7 +9589,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 65,
             "completion_tokens": 17
           },
@@ -9600,7 +9600,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 15
           },
@@ -9611,7 +9611,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 62,
             "completion_tokens": 15
           },
@@ -9622,7 +9622,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 63,
             "completion_tokens": 16
           },
@@ -9666,7 +9666,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 1,
             "prompt_tokens": 65,
             "completion_tokens": 17
           },
@@ -9721,7 +9721,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 0,
             "prompt_tokens": 63,
             "completion_tokens": 16
           },
@@ -9732,7 +9732,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 65,
             "completion_tokens": 15
           },
@@ -9754,7 +9754,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 63,
             "completion_tokens": 16
           },
@@ -9765,7 +9765,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 63,
             "completion_tokens": 16
           }
@@ -9781,10 +9781,10 @@
         "mean_score": 1,
         "prompt_tokens": 54,
         "fitness": 0.989453125,
-        "avg_latency_ms": 2.6666666666666665,
-        "p50_latency_ms": 3,
-        "p95_latency_ms": 3,
-        "p99_latency_ms": 3,
+        "avg_latency_ms": 0.8888888888888888,
+        "p50_latency_ms": 1,
+        "p95_latency_ms": 1,
+        "p99_latency_ms": 1,
         "total_prompt_tokens": 576,
         "total_completion_tokens": 144,
         "estimated_cost_usd": 0.0001728,
@@ -9817,7 +9817,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 16
           },
@@ -9839,7 +9839,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 62,
             "completion_tokens": 16
           },
@@ -9850,7 +9850,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 16
           },
@@ -9861,7 +9861,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 17
           },
@@ -9872,7 +9872,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 16
           },
@@ -9883,7 +9883,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 16
           },
@@ -9894,7 +9894,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 16
           },
@@ -9905,7 +9905,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 15
           }
@@ -9932,10 +9932,10 @@
         "mean_score": 1,
         "prompt_tokens": 60,
         "fitness": 0.98828125,
-        "avg_latency_ms": 1.0476190476190477,
-        "p50_latency_ms": 1,
+        "avg_latency_ms": 1.5238095238095237,
+        "p50_latency_ms": 2,
         "p95_latency_ms": 2,
-        "p99_latency_ms": 2,
+        "p99_latency_ms": 3,
         "total_prompt_tokens": 1344,
         "total_completion_tokens": 330,
         "estimated_cost_usd": 0.00039959999999999996,
@@ -9980,7 +9980,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 65,
             "completion_tokens": 15
           },
@@ -9991,7 +9991,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 65,
             "completion_tokens": 16
           },
@@ -10002,7 +10002,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 64,
             "completion_tokens": 15
           },
@@ -10013,7 +10013,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 64,
             "completion_tokens": 17
           },
@@ -10035,7 +10035,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 3,
             "prompt_tokens": 64,
             "completion_tokens": 15
           },
@@ -10068,7 +10068,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 66,
             "completion_tokens": 16
           },
@@ -10079,7 +10079,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 62,
             "completion_tokens": 16
           },
@@ -10090,7 +10090,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 62,
             "completion_tokens": 16
           },
@@ -10101,7 +10101,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 0,
             "prompt_tokens": 65,
             "completion_tokens": 17
           },
@@ -10156,7 +10156,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 63,
             "completion_tokens": 16
           },
@@ -10167,7 +10167,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 65,
             "completion_tokens": 15
           },
@@ -10178,7 +10178,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 67,
             "completion_tokens": 16
           },
@@ -10285,7 +10285,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 64,
             "completion_tokens": 16
           },
@@ -10307,7 +10307,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 64,
             "completion_tokens": 16
           },
@@ -10381,10 +10381,10 @@
         "mean_score": 1,
         "prompt_tokens": 219,
         "fitness": 0.9572265625,
-        "avg_latency_ms": 1.2380952380952381,
-        "p50_latency_ms": 1,
+        "avg_latency_ms": 1.4285714285714286,
+        "p50_latency_ms": 2,
         "p95_latency_ms": 2,
-        "p99_latency_ms": 2,
+        "p99_latency_ms": 4,
         "total_prompt_tokens": 4389,
         "total_completion_tokens": 330,
         "estimated_cost_usd": 0.0008563499999999999,
@@ -10440,7 +10440,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 4,
             "prompt_tokens": 210,
             "completion_tokens": 16
           },
@@ -10484,7 +10484,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 209,
             "completion_tokens": 15
           },
@@ -10506,7 +10506,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 208,
             "completion_tokens": 16
           },
@@ -10517,7 +10517,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 211,
             "completion_tokens": 16
           },
@@ -10528,7 +10528,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 207,
             "completion_tokens": 16
           },
@@ -10539,7 +10539,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 207,
             "completion_tokens": 16
           },
@@ -10550,7 +10550,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 2,
             "prompt_tokens": 210,
             "completion_tokens": 17
           },
@@ -10561,7 +10561,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 0,
             "prompt_tokens": 210,
             "completion_tokens": 15
           },
@@ -10572,7 +10572,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 210,
             "completion_tokens": 15
           },
@@ -10594,7 +10594,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 0,
             "prompt_tokens": 207,
             "completion_tokens": 15
           },
@@ -10901,7 +10901,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 3,
             "prompt_tokens": 191,
             "completion_tokens": 15
           },
@@ -10923,7 +10923,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 2,
             "prompt_tokens": 192,
             "completion_tokens": 17
           },
@@ -10934,7 +10934,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 2,
             "prompt_tokens": 191,
             "completion_tokens": 15
           },
@@ -10945,7 +10945,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 2,
             "prompt_tokens": 189,
             "completion_tokens": 15
           },
@@ -11000,7 +11000,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 0,
             "prompt_tokens": 192,
             "completion_tokens": 17
           },
@@ -11033,7 +11033,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 2,
             "prompt_tokens": 191,
             "completion_tokens": 15
           },
@@ -11077,7 +11077,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 194,
             "completion_tokens": 16
           },
@@ -11088,7 +11088,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 190,
             "completion_tokens": 16
           },
@@ -11115,10 +11115,10 @@
         "mean_score": 1,
         "prompt_tokens": 208,
         "fitness": 0.959375,
-        "avg_latency_ms": 1.7777777777777777,
+        "avg_latency_ms": 1.5555555555555556,
         "p50_latency_ms": 2,
-        "p95_latency_ms": 2,
-        "p99_latency_ms": 2,
+        "p95_latency_ms": 3,
+        "p99_latency_ms": 3,
         "total_prompt_tokens": 1719,
         "total_completion_tokens": 144,
         "estimated_cost_usd": 0.00034425,
@@ -11151,7 +11151,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 191,
             "completion_tokens": 16
           },
@@ -11184,7 +11184,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 191,
             "completion_tokens": 16
           },
@@ -11217,7 +11217,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 191,
             "completion_tokens": 16
           },
@@ -11239,7 +11239,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 3,
             "prompt_tokens": 191,
             "completion_tokens": 15
           }
@@ -11280,10 +11280,10 @@
         "mean_score": 1,
         "prompt_tokens": 188,
         "fitness": 0.96328125,
-        "avg_latency_ms": 1.4761904761904763,
-        "p50_latency_ms": 2,
-        "p95_latency_ms": 3,
-        "p99_latency_ms": 3,
+        "avg_latency_ms": 1.1428571428571428,
+        "p50_latency_ms": 1,
+        "p95_latency_ms": 2,
+        "p99_latency_ms": 2,
         "total_prompt_tokens": 3780,
         "total_completion_tokens": 330,
         "estimated_cost_usd": 0.0007650000000000001,
@@ -11361,7 +11361,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 180,
             "completion_tokens": 17
           },
@@ -11405,7 +11405,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 179,
             "completion_tokens": 16
           },
@@ -11416,7 +11416,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 2,
             "prompt_tokens": 182,
             "completion_tokens": 16
           },
@@ -11438,7 +11438,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 178,
             "completion_tokens": 16
           },
@@ -11449,7 +11449,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 1,
             "prompt_tokens": 181,
             "completion_tokens": 17
           },
@@ -11493,7 +11493,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 178,
             "completion_tokens": 15
           },
@@ -11515,7 +11515,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 181,
             "completion_tokens": 15
           },
@@ -11537,7 +11537,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 179,
             "completion_tokens": 16
           },
@@ -11716,10 +11716,10 @@
         "mean_score": 1,
         "prompt_tokens": 63,
         "fitness": 0.9876953125,
-        "avg_latency_ms": 1.0952380952380953,
-        "p50_latency_ms": 1,
-        "p95_latency_ms": 2,
-        "p99_latency_ms": 2,
+        "avg_latency_ms": 1.619047619047619,
+        "p50_latency_ms": 2,
+        "p95_latency_ms": 3,
+        "p99_latency_ms": 3,
         "total_prompt_tokens": 1470,
         "total_completion_tokens": 330,
         "estimated_cost_usd": 0.0004185,
@@ -11764,7 +11764,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 71,
             "completion_tokens": 15
           },
@@ -11775,7 +11775,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 71,
             "completion_tokens": 16
           },
@@ -11808,7 +11808,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 71,
             "completion_tokens": 17
           },
@@ -11819,7 +11819,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 70,
             "completion_tokens": 15
           },
@@ -11830,7 +11830,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 68,
             "completion_tokens": 15
           },
@@ -11841,7 +11841,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 69,
             "completion_tokens": 16
           },
@@ -11874,7 +11874,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 3,
             "prompt_tokens": 68,
             "completion_tokens": 16
           },
@@ -11918,7 +11918,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 0,
             "prompt_tokens": 70,
             "completion_tokens": 15
           },
@@ -11940,7 +11940,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 1,
             "prompt_tokens": 69,
             "completion_tokens": 16
           },
@@ -11951,7 +11951,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 3,
             "prompt_tokens": 71,
             "completion_tokens": 15
           },
@@ -11962,7 +11962,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 73,
             "completion_tokens": 16
           },
@@ -11973,7 +11973,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 69,
             "completion_tokens": 16
           },
@@ -11984,7 +11984,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 69,
             "completion_tokens": 16
           }
@@ -12000,10 +12000,10 @@
         "mean_score": 1,
         "prompt_tokens": 63,
         "fitness": 0.9876953125,
-        "avg_latency_ms": 0.8888888888888888,
+        "avg_latency_ms": 1,
         "p50_latency_ms": 1,
-        "p95_latency_ms": 1,
-        "p99_latency_ms": 1,
+        "p95_latency_ms": 2,
+        "p99_latency_ms": 2,
         "total_prompt_tokens": 630,
         "total_completion_tokens": 144,
         "estimated_cost_usd": 0.0001809,
@@ -12091,7 +12091,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 70,
             "completion_tokens": 16
           },
@@ -12165,10 +12165,10 @@
         "mean_score": 1,
         "prompt_tokens": 205,
         "fitness": 0.9599609375,
-        "avg_latency_ms": 1.6666666666666667,
-        "p50_latency_ms": 2,
-        "p95_latency_ms": 3,
-        "p99_latency_ms": 3,
+        "avg_latency_ms": 1.1428571428571428,
+        "p50_latency_ms": 1,
+        "p95_latency_ms": 2,
+        "p99_latency_ms": 2,
         "total_prompt_tokens": 3885,
         "total_completion_tokens": 330,
         "estimated_cost_usd": 0.00078075,
@@ -12213,7 +12213,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 186,
             "completion_tokens": 15
           },
@@ -12224,7 +12224,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 186,
             "completion_tokens": 16
           },
@@ -12235,7 +12235,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 15
           },
@@ -12246,7 +12246,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 17
           },
@@ -12257,7 +12257,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 186,
             "completion_tokens": 17
           },
@@ -12268,7 +12268,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 15
           },
@@ -12290,7 +12290,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 2,
             "prompt_tokens": 184,
             "completion_tokens": 16
           },
@@ -12301,7 +12301,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 187,
             "completion_tokens": 16
           },
@@ -12323,7 +12323,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 183,
             "completion_tokens": 16
           },
@@ -12334,7 +12334,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 0,
             "prompt_tokens": 186,
             "completion_tokens": 17
           },
@@ -12345,7 +12345,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 0,
             "prompt_tokens": 186,
             "completion_tokens": 15
           },
@@ -12378,7 +12378,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 1,
             "prompt_tokens": 183,
             "completion_tokens": 15
           },
@@ -12389,7 +12389,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 2,
             "prompt_tokens": 184,
             "completion_tokens": 16
           },
@@ -12411,7 +12411,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 188,
             "completion_tokens": 16
           },
@@ -12422,7 +12422,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 184,
             "completion_tokens": 16
           },
@@ -12433,7 +12433,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 184,
             "completion_tokens": 16
           }
@@ -12449,10 +12449,10 @@
         "mean_score": 1,
         "prompt_tokens": 205,
         "fitness": 0.9599609375,
-        "avg_latency_ms": 1.5555555555555556,
+        "avg_latency_ms": 1.2222222222222223,
         "p50_latency_ms": 1,
-        "p95_latency_ms": 3,
-        "p99_latency_ms": 3,
+        "p95_latency_ms": 2,
+        "p99_latency_ms": 2,
         "total_prompt_tokens": 1665,
         "total_completion_tokens": 144,
         "estimated_cost_usd": 0.00033614999999999996,
@@ -12485,7 +12485,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 2,
             "prompt_tokens": 185,
             "completion_tokens": 16
           },
@@ -12507,7 +12507,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 183,
             "completion_tokens": 16
           },
@@ -12518,7 +12518,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 185,
             "completion_tokens": 16
           },
@@ -12529,7 +12529,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 17
           },
@@ -12540,7 +12540,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 16
           },
@@ -12551,7 +12551,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 3,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 16
           },
@@ -12614,7 +12614,7 @@
         "mean_score": 1,
         "prompt_tokens": 199,
         "fitness": 0.9611328125,
-        "avg_latency_ms": 1.2380952380952381,
+        "avg_latency_ms": 0.9523809523809523,
         "p50_latency_ms": 1,
         "p95_latency_ms": 2,
         "p99_latency_ms": 2,
@@ -12684,7 +12684,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 15
           },
@@ -12695,7 +12695,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 17
           },
@@ -12706,7 +12706,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 186,
             "completion_tokens": 17
           },
@@ -12717,7 +12717,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 15
           },
@@ -12728,7 +12728,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 183,
             "completion_tokens": 15
           },
@@ -12739,7 +12739,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 184,
             "completion_tokens": 16
           },
@@ -12750,7 +12750,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 187,
             "completion_tokens": 16
           },
@@ -12794,7 +12794,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 1,
             "prompt_tokens": 186,
             "completion_tokens": 15
           },
@@ -12838,7 +12838,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 0,
             "prompt_tokens": 184,
             "completion_tokens": 16
           },
@@ -12849,7 +12849,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 186,
             "completion_tokens": 15
           },
@@ -12898,8 +12898,8 @@
         "mean_score": 1,
         "prompt_tokens": 199,
         "fitness": 0.9611328125,
-        "avg_latency_ms": 1.4444444444444444,
-        "p50_latency_ms": 2,
+        "avg_latency_ms": 1.3333333333333333,
+        "p50_latency_ms": 1,
         "p95_latency_ms": 2,
         "p99_latency_ms": 2,
         "total_prompt_tokens": 1665,
@@ -12967,7 +12967,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 16
           },
@@ -12978,7 +12978,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 185,
             "completion_tokens": 17
           },
@@ -12989,7 +12989,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 185,
             "completion_tokens": 16
           },
@@ -13049,7 +13049,7 @@
         "mean_score": 1,
         "prompt_tokens": 47,
         "fitness": 0.9908203125,
-        "avg_latency_ms": 1.0476190476190477,
+        "avg_latency_ms": 1.0952380952380953,
         "p50_latency_ms": 1,
         "p95_latency_ms": 2,
         "p99_latency_ms": 2,
@@ -13097,7 +13097,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 60,
             "completion_tokens": 15
           },
@@ -13119,7 +13119,7 @@
             "actual": "{\"category\":\"billing\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 59,
             "completion_tokens": 15
           },
@@ -13130,7 +13130,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 2,
+            "latency_ms": 1,
             "prompt_tokens": 59,
             "completion_tokens": 17
           },
@@ -13141,7 +13141,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 60,
             "completion_tokens": 17
           },
@@ -13196,7 +13196,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 57,
             "completion_tokens": 16
           },
@@ -13207,7 +13207,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"high\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 2,
             "prompt_tokens": 57,
             "completion_tokens": 16
           },
@@ -13218,7 +13218,7 @@
             "actual": "{\"category\":\"technical\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 2,
             "prompt_tokens": 60,
             "completion_tokens": 17
           },
@@ -13229,7 +13229,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 0,
             "prompt_tokens": 60,
             "completion_tokens": 15
           },
@@ -13262,7 +13262,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"low\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 0,
+            "latency_ms": 1,
             "prompt_tokens": 57,
             "completion_tokens": 15
           },
@@ -13273,7 +13273,7 @@
             "actual": "{\"category\":\"account\",\"priority\":\"medium\"}",
             "score": 1,
             "passed": true,
-            "latency_ms": 1,
+            "latency_ms": 0,
             "prompt_tokens": 58,
             "completion_tokens": 16
           },
@@ -13520,7 +13520,7 @@
         "delta_acc": 0.6666666666666667,
         "mcnemar_p_value": 0.0004882812500000003,
         "significant": true,
-        "evolved_p95_ms": 2,
+        "evolved_p95_ms": 3,
         "est_cost_per_1k_calls": 0.11164444444444445
       },
       {
@@ -13538,12 +13538,14 @@
   },
   "usage": {
     "requests": 477,
-    "cache_hits": 136,
-    "prompt_tokens": 41495,
-    "completion_tokens": 6329,
+    "cache_hits": 139,
+    "prompt_tokens": 41224,
+    "completion_tokens": 6268,
     "errors": 0,
-    "estimated_cost_usd": 0.01002165
+    "estimated_cost_usd": 0.009944399999999999
   },
   "token_delta_pct": -36.486486486486484,
-  "accuracy_delta": 0.6666666666666667
+  "accuracy_delta": 0.6666666666666667,
+  "strategy": "balanced",
+  "est_savings_per_1m_calls": 4.05
 }

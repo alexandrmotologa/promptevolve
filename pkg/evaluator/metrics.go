@@ -75,11 +75,17 @@ func NewMetric(cfg MetricConfig) (Metric, error) {
 			th = 0.70
 		}
 		return &LLMJudgeMetric{Provider: cfg.Judge, Model: cfg.JudgeModel, Threshold: th}, nil
+	case "tool-call-trajectory", "trajectory":
+		th := cfg.Threshold
+		if th <= 0 || th > 1 {
+			th = 0.999
+		}
+		return &TrajectoryMetric{Threshold: th}, nil
 	default:
 		if strings.HasPrefix(kind, "composite:") {
 			return parseCompositeMetric(strings.TrimPrefix(kind, "composite:"), cfg)
 		}
-		return nil, fmt.Errorf("unknown metric %q (supported: exact, regex, json-schema, semantic, llm-judge, composite:<spec>)", kind)
+		return nil, fmt.Errorf("unknown metric %q (supported: exact, regex, json-schema, semantic, llm-judge, tool-call-trajectory, composite:<spec>)", kind)
 	}
 }
 
@@ -393,6 +399,113 @@ Respond ONLY with JSON matching: {"score": <float 0.0 to 1.0>, "passed": <boolea
 	}
 	passed := verdict.Passed && verdict.Score >= m.Threshold
 	return verdict.Score, passed, verdict.Reason
+}
+
+// TrajectoryMetric evaluates multi-step agent tool-calling sequences and argument accuracy.
+type TrajectoryMetric struct {
+	Threshold float64
+}
+
+func (m *TrajectoryMetric) Name() string { return "tool-call-trajectory" }
+
+func (m *TrajectoryMetric) Score(_ context.Context, ex Example, actual string) (float64, bool, string) {
+	expectedCalls := ex.ExpectedToolCalls
+	if len(expectedCalls) == 0 && strings.TrimSpace(ex.Expected) != "" {
+		parsed, err := parseToolCallSequence(ex.Expected)
+		if err != nil {
+			return 0.0, false, "invalid expected tool trajectory: " + err.Error()
+		}
+		expectedCalls = parsed
+	}
+	if len(expectedCalls) == 0 {
+		return 0.0, false, "no expected tool calls configured"
+	}
+
+	actualCalls, err := parseToolCallSequence(actual)
+	if err != nil {
+		return 0.0, false, "output is not valid tool-call trajectory JSON: " + err.Error()
+	}
+	if len(actualCalls) != len(expectedCalls) {
+		return 0.0, false, fmt.Sprintf("trajectory length mismatch: expected %d steps, got %d", len(expectedCalls), len(actualCalls))
+	}
+
+	totalScore := 0.0
+	var reasons []string
+	for i := range expectedCalls {
+		exp := expectedCalls[i]
+		act := actualCalls[i]
+		if !strings.EqualFold(strings.TrimSpace(exp.Name), strings.TrimSpace(act.Name)) {
+			reasons = append(reasons, fmt.Sprintf("step %d tool mismatch: expected %q, got %q", i+1, exp.Name, act.Name))
+			continue
+		}
+		if len(exp.Arguments) == 0 {
+			totalScore += 1.0
+			continue
+		}
+		argScore := jsonSubsetMatchScore(toAnyMap(exp.Arguments), toAnyMap(act.Arguments))
+		totalScore += 0.5 + 0.5*argScore
+		if argScore < 0.999 {
+			reasons = append(reasons, fmt.Sprintf("step %d (%s) argument mismatch (%.2f)", i+1, exp.Name, argScore))
+		}
+	}
+
+	score := totalScore / float64(len(expectedCalls))
+	th := m.Threshold
+	if th <= 0 {
+		th = 0.999
+	}
+	passed := len(reasons) == 0 && score >= th
+	return score, passed, strings.Join(reasons, "; ")
+}
+
+func parseToolCallSequence(raw string) ([]ToolCall, error) {
+	cleaned := ExtractJSON(raw)
+	if !json.Valid([]byte(cleaned)) {
+		return nil, fmt.Errorf("invalid json")
+	}
+
+	var rawItems []map[string]any
+	if strings.HasPrefix(strings.TrimSpace(cleaned), "[") {
+		if err := json.Unmarshal([]byte(cleaned), &rawItems); err != nil {
+			return nil, err
+		}
+	} else {
+		var obj map[string]any
+		if err := json.Unmarshal([]byte(cleaned), &obj); err != nil {
+			return nil, err
+		}
+		if tcRaw, ok := obj["tool_calls"]; ok {
+			b, _ := json.Marshal(tcRaw)
+			if err := json.Unmarshal(b, &rawItems); err != nil {
+				return nil, err
+			}
+		} else {
+			rawItems = []map[string]any{obj}
+		}
+	}
+
+	out := make([]ToolCall, 0, len(rawItems))
+	for _, item := range rawItems {
+		name, _ := item["name"].(string)
+		if name == "" {
+			name, _ = item["tool"].(string)
+		}
+		var args map[string]any
+		if a, ok := item["arguments"].(map[string]any); ok {
+			args = a
+		} else if p, ok := item["params"].(map[string]any); ok {
+			args = p
+		}
+		out = append(out, ToolCall{Name: name, Arguments: args})
+	}
+	return out, nil
+}
+
+func toAnyMap(m map[string]any) map[string]any {
+	if m == nil {
+		return map[string]any{}
+	}
+	return m
 }
 
 func normalizeText(s string, caseSensitive bool) string {

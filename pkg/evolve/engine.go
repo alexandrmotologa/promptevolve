@@ -28,6 +28,7 @@ type EngineConfig struct {
 	MaxCostUSD     float64 // Optional SLA limit on sweep API cost (0 = disabled)
 	Seed           int64
 	OptimizerModel string
+	Strategy       string // "balanced" (default), "max-accuracy", or "min-cost"
 	TrainRatio     float64
 	ValRatio       float64
 	HoldoutRatio   float64
@@ -95,9 +96,11 @@ type EvolutionResult struct {
 	ParetoIDs       []string              `json:"pareto_ids"`
 	Prune           *PruneResult          `json:"prune,omitempty"`
 	Matrix          *MatrixReport         `json:"matrix,omitempty"`
-	Usage           llm.UsageSnapshot     `json:"usage"`
-	TokenDeltaPct   float64               `json:"token_delta_pct"`
-	AccuracyDelta   float64               `json:"accuracy_delta"`
+	Usage                llm.UsageSnapshot     `json:"usage"`
+	TokenDeltaPct        float64               `json:"token_delta_pct"`
+	AccuracyDelta        float64               `json:"accuracy_delta"`
+	Strategy             string                `json:"strategy,omitempty"`
+	EstSavingsPer1MCalls float64               `json:"est_savings_per_1m_calls"`
 }
 
 // Engine orchestrates evaluation, mutation, few-shot bootstrapping, pruning, and McNemar gating.
@@ -266,8 +269,11 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 		})
 	}
 
-	rankedAll := RankPopulation(filterInvariantEligible(allIndividuals, baseInd))
-	bestInd := rankedAll[0]
+	strategy := e.cfg.Strategy
+	if strategy == "" {
+		strategy = "balanced"
+	}
+	bestInd := SelectByStrategy(filterInvariantEligible(allIndividuals, baseInd), strategy)
 
 	var pruneRes *PruneResult
 	if e.cfg.PruneFinal && ctx.Err() == nil {
@@ -343,31 +349,35 @@ func (e *Engine) Run(ctx context.Context, baselinePrompt string, dataset []evalu
 	if baseCand.TokenCount() > 0 {
 		tokDeltaPct = (float64(bestInd.Candidate.TokenCount()-baseCand.TokenCount()) / float64(baseCand.TokenCount())) * 100.0
 	}
+	savings1M := llm.EstimateCostUSD(e.targetModel, int64(baseCand.TokenCount())*1_000_000, 0) -
+		llm.EstimateCostUSD(e.targetModel, int64(bestInd.Candidate.TokenCount())*1_000_000, 0)
 
 	completed := time.Now().UTC()
 	result := EvolutionResult{
-		RunID:           runID,
-		StartedAt:       started,
-		CompletedAt:     completed,
-		DurationMs:      completed.Sub(started).Milliseconds(),
-		DatasetTotal:    len(dataset),
-		TrainCount:      len(train),
-		ValCount:        len(val),
-		HoldoutCount:    len(holdout),
-		Baseline:        baseInd,
-		Best:            bestInd,
-		BaselineHoldout: baseHoldout,
-		BestHoldout:     bestHoldout,
-		McNemar:         mc,
-		Bootstrap:       bs,
-		SLAGate:         sla,
-		Generations:     genSummaries,
-		AllIndividuals:  allIndividuals,
-		ParetoIDs:       paretoIDs,
-		Prune:           pruneRes,
-		Usage:           usage,
-		TokenDeltaPct:   tokDeltaPct,
-		AccuracyDelta:   mc.DeltaAcc,
+		RunID:                runID,
+		StartedAt:            started,
+		CompletedAt:          completed,
+		DurationMs:           completed.Sub(started).Milliseconds(),
+		DatasetTotal:         len(dataset),
+		TrainCount:           len(train),
+		ValCount:             len(val),
+		HoldoutCount:         len(holdout),
+		Baseline:             baseInd,
+		Best:                 bestInd,
+		BaselineHoldout:      baseHoldout,
+		BestHoldout:          bestHoldout,
+		McNemar:              mc,
+		Bootstrap:            bs,
+		SLAGate:              sla,
+		Generations:          genSummaries,
+		AllIndividuals:       allIndividuals,
+		ParetoIDs:            paretoIDs,
+		Prune:                pruneRes,
+		Usage:                usage,
+		TokenDeltaPct:        tokDeltaPct,
+		AccuracyDelta:        mc.DeltaAcc,
+		Strategy:             strategy,
+		EstSavingsPer1MCalls: savings1M,
 	}
 
 	e.emit(Event{

@@ -72,7 +72,11 @@ func (m *ManagedProvider) Complete(ctx context.Context, req Request) (Response, 
 
 	var cacheKey string
 	if m.cache != nil {
-		cacheKey = cache.ComputeKey(m.inner.Name(), req.Model, req.Temperature, req.SystemPrompt, req.UserPrompt)
+		var histParts []string
+		for _, h := range req.History {
+			histParts = append(histParts, h.Role+":"+h.Content)
+		}
+		cacheKey = cache.ComputeKey(m.inner.Name(), req.Model, req.Temperature, req.SystemPrompt, req.UserPrompt, histParts...)
 		if entry, ok := m.cache.Get(cacheKey); ok {
 			resp := Response{
 				Content:          entry.Content,

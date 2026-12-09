@@ -79,9 +79,14 @@ func (p *OpenAICompatibleProvider) Complete(ctx context.Context, req Request) (R
 	if model == "" {
 		model = p.defaultModel
 	}
-	msgs := make([]openAIMessage, 0, 2)
+	msgs := make([]openAIMessage, 0, 2+len(req.History))
 	if strings.TrimSpace(req.SystemPrompt) != "" {
 		msgs = append(msgs, openAIMessage{Role: "system", Content: req.SystemPrompt})
+	}
+	for _, h := range req.History {
+		if strings.TrimSpace(h.Content) != "" {
+			msgs = append(msgs, openAIMessage{Role: h.Role, Content: h.Content})
+		}
 	}
 	msgs = append(msgs, openAIMessage{Role: "user", Content: req.UserPrompt})
 

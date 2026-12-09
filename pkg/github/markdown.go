@@ -36,6 +36,9 @@ func BuildPRBody(res evolve.EvolutionResult, artifactPath string) string {
 		res.McNemar.DeltaAcc*100)
 	fmt.Fprintf(&sb, "| Prompt Tokens | %d | %d | %+.1f%% |\n",
 		baseTok, bestTok, res.TokenDeltaPct)
+	if res.EstSavingsPer1MCalls != 0 {
+		fmt.Fprintf(&sb, "| Est. Input Cost / 1M Calls | - | - | %+.2f USD saved |\n", res.EstSavingsPer1MCalls)
+	}
 	fmt.Fprintf(&sb, "| F1 Score | %.3f | %.3f | %+.3f |\n",
 		res.BaselineHoldout.Confusion.F1, res.BestHoldout.Confusion.F1,
 		res.BestHoldout.Confusion.F1-res.BaselineHoldout.Confusion.F1)

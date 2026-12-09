@@ -119,3 +119,53 @@ func ParetoFrontier(pop []Individual) []Individual {
 	}
 	return RankPopulation(frontier)
 }
+
+// SelectByStrategy chooses the winning Individual according to "balanced", "max-accuracy", or "min-cost".
+func SelectByStrategy(pop []Individual, strategy string) Individual {
+	if len(pop) == 0 {
+		return Individual{}
+	}
+	switch strings.ToLower(strings.TrimSpace(strategy)) {
+	case "max-accuracy":
+		cp := make([]Individual, len(pop))
+		copy(cp, pop)
+		sort.SliceStable(cp, func(i, j int) bool {
+			ri := cp[i].PrimaryReport()
+			rj := cp[j].PrimaryReport()
+			if ri.Accuracy != rj.Accuracy {
+				return ri.Accuracy > rj.Accuracy
+			}
+			return ri.PromptTokens < rj.PromptTokens
+		})
+		return cp[0]
+
+	case "min-cost":
+		frontier := ParetoFrontier(pop)
+		if len(frontier) == 0 {
+			frontier = RankPopulation(pop)
+		}
+		maxAcc := 0.0
+		for _, ind := range frontier {
+			if a := ind.PrimaryReport().Accuracy; a > maxAcc {
+				maxAcc = a
+			}
+		}
+		// Pick the smallest-token Pareto candidate within 2 percentage points of peak accuracy.
+		var best Individual
+		bestTok := int(^uint(0) >> 1)
+		for _, ind := range frontier {
+			rep := ind.PrimaryReport()
+			if rep.Accuracy >= maxAcc-0.02 && rep.PromptTokens < bestTok {
+				bestTok = rep.PromptTokens
+				best = ind
+			}
+		}
+		if best.Candidate.ID != "" {
+			return best
+		}
+		return frontier[0]
+
+	default: // "balanced"
+		return RankPopulation(pop)[0]
+	}
+}

@@ -34,31 +34,31 @@
 
 ## Screenshots
 
-| Phylogeny Tree & KPI Summary | Generation Fitness & Pareto Frontier |
+| Phylogeny Tree & 1M Call Savings | Fitness, Pareto Click & Cross-Model Matrix |
 | :---: | :---: |
-| <img src="docs/images/cockpit_phylogeny.png?raw=true" alt="Prompt Phylogeny Tree" /> | <img src="docs/images/cockpit_charts.png?raw=true" alt="Fitness and Pareto Charts" /> |
+| <img src="docs/images/cockpit_phylogeny.png?raw=true" alt="Prompt Phylogeny Tree" /> | <img src="docs/images/cockpit_charts.png?raw=true" alt="Fitness, Pareto Frontier, and Cross-Model Matrix" /> |
 
 | Side-by-Side Diff Studio | McNemar Matrix & Holdout Traces |
 | :---: | :---: |
 | <img src="docs/images/cockpit_diff.png?raw=true" alt="Interactive Prompt Diff Studio" /> | <img src="docs/images/cockpit_matrix.png?raw=true" alt="McNemar Contingency and Traces" /> |
 
-| Live Prompt Playground | Mobile Responsive View (390px) |
+| WASM Clause Ablation & McNemar Gate | Mobile Responsive View (390px) |
 | :---: | :---: |
-| <img src="docs/images/cockpit_playground.png?raw=true" alt="Live Prompt Playground" /> | <img src="docs/images/cockpit_mobile.png?raw=true" alt="Mobile Responsive Cockpit" width="280" /> |
+| <img src="docs/images/cockpit_playground.png?raw=true" alt="WASM Clause Ablation and Live McNemar Gate" /> | <img src="docs/images/cockpit_mobile.png?raw=true" alt="Mobile Responsive Cockpit" width="280" /> |
 
 ## Capabilities
 
 - Pure Go single binary with zero CGo or Python dependencies and sub-20MB heap footprint.
-- Multi-provider HTTP clients for OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Ollama, and custom OpenAI-compatible endpoints, with token-bucket rate limiting, retries, and SHA-256 disk/memory completion caching.
+- Multi-provider HTTP clients for OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Ollama, and custom OpenAI-compatible endpoints, supporting multi-turn conversation `history`, token-bucket rate limiting, retries, and SHA-256 completion caching.
 - Declarative `promptevolve.yaml` configuration and `promptevolve init` project scaffolding with a ready-to-run GitHub Actions workflow.
 - Template variable preservation (`{{var}}`) across mutations and clustered validation error feedback (`ClusterFailures`).
-- Five evaluation metrics (`exact`, `regex`, pure-Go `json-schema`, CPU `semantic`, `llm-judge`) plus weighted `composite` metrics with hard-gate short-circuiting (`json-schema=0.6!,semantic=0.4`).
-- Two-stage Wilson upper-bound early-futility pruning (`--early-stop`) to cut optimization API spend, plus mandatory safety invariant suites (`--invariants`) and P95 latency / cost SLA gates.
+- Six evaluation metrics (`exact`, `regex`, pure-Go `json-schema`, CPU `semantic`, `llm-judge`, `tool-call-trajectory`) plus weighted `composite` metrics with hard-gate short-circuiting (`json-schema=0.6!,semantic=0.4`).
+- Pareto selection strategies (`--strategy balanced | max-accuracy | min-cost`), Wilson upper-bound early-futility pruning (`--early-stop`), safety invariant suites (`--invariants`), P95 latency / cost SLA gates, and 1M-call cost savings projection.
 - Failure-driven few-shot bootstrapper using MinHash deduplication, TF-IDF Maximal Marginal Relevance (MMR), rejection-sampled reasoning synthesis, and adversarial dataset generation (`synth-data`).
-- Cross-model transfer matrix (`matrix`) evaluating baseline vs evolved prompts across multiple providers and models.
+- Cross-model transfer matrix (`matrix`) evaluating baseline vs evolved prompts across multiple providers and models, plus scheduled model drift detection (`drift`) with reverse McNemar alerting and GitHub Issue creation.
 - Statistical gating via McNemar's test (exact binomial for small discordant counts and continuity-corrected chi-squared for larger samples) plus 99% paired bootstrap confidence intervals.
 - Automated Git branch, commit, `.prompt.yaml` artifact generation, standalone HTML reports (`report`), GitHub Step Summaries, and Pull Request creation.
-- Interactive web cockpit on port `8282` with live SSE streaming, multi-run switcher, in-browser Run Launcher, live side-by-side Prompt Playground, SVG phylogeny tree, fitness and Pareto charts, and line-by-line Diff Studio.
+- Dual-transport web cockpit (`:8282` local Go SSE or static Vercel + Go WebAssembly) with live Replay Evolution, multi-run switcher, in-browser Run Launcher, BYOK Live Prompt Playground, WASM clause ablation sandbox, interactive Pareto scatter selection, and line-by-line Diff Studio.
 
 ## Installation
 
@@ -72,7 +72,7 @@ go build -ldflags="-s -w" -o promptevolve ./cmd/promptevolve
 
 ## Quick start
 
-Scaffold a starter project or run directly on the included ticket triage example:
+Scaffold a starter project or run directly on the included datasets:
 
 ```bash
 export OPENAI_API_KEY="sk-..."
@@ -83,13 +83,24 @@ export OPENAI_API_KEY="sk-..."
   --dataset ./examples/ticket_triage/dataset.jsonl \
   --metric json-schema \
   --schema ./examples/ticket_triage/schema.json \
+  --strategy balanced \
   --provider openai \
   --model gpt-4o-mini \
   --early-stop \
   --cockpit
 ```
 
-Open `http://localhost:8282` to inspect the phylogeny tree, launch new runs, or test prompts live side-by-side in the Playground.
+Check a deployed `.prompt.yaml` for silent model drift in CI:
+
+```bash
+./promptevolve drift \
+  --prompt .prompts/optimized.prompt.yaml \
+  --baseline-run ./data/evolution_run.json \
+  --dataset ./examples/ticket_triage/dataset.jsonl \
+  --metric json-schema \
+  --schema ./examples/ticket_triage/schema.json \
+  --alpha 0.05
+```
 
 ## Enterprise presets and static WASM demo
 
@@ -102,7 +113,7 @@ Three example benchmarks are included under `examples/`:
 Export the self-contained static demo bundle (including the Go WebAssembly module compiled from `cmd/wasm`) with:
 
 ```bash
-promptevolve export-demo --out ./dist-demo --runs-dir ./demo_runs
+./promptevolve export-demo --out ./dist-demo --runs-dir ./demo_runs
 ```
 
 ## Documentation

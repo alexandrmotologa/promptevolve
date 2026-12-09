@@ -8,20 +8,29 @@ import (
 	"os"
 	"strings"
 
+	"github.com/alexandrmotologa/promptevolve/pkg/llm"
 	"github.com/alexandrmotologa/promptevolve/pkg/tokenizer"
 )
 
+// ToolCall represents an expected agent tool invocation and its arguments.
+type ToolCall struct {
+	Name      string         `json:"name"`
+	Arguments map[string]any `json:"arguments,omitempty"`
+}
+
 // Example represents one labeled test or validation item in a JSONL dataset.
 type Example struct {
-	ID        string            `json:"id"`
-	Input     string            `json:"input"`
-	Expected  string            `json:"expected"`
-	Regex     string            `json:"regex,omitempty"`
-	Label     string            `json:"label,omitempty"`
-	Tags      []string          `json:"tags,omitempty"`
-	Variables map[string]string `json:"vars,omitempty"`
-	Metadata  map[string]string `json:"metadata,omitempty"`
-	Invariant bool              `json:"invariant,omitempty"`
+	ID                string            `json:"id"`
+	Input             string            `json:"input"`
+	Expected          string            `json:"expected"`
+	Regex             string            `json:"regex,omitempty"`
+	Label             string            `json:"label,omitempty"`
+	Tags              []string          `json:"tags,omitempty"`
+	Variables         map[string]string `json:"vars,omitempty"`
+	Metadata          map[string]string `json:"metadata,omitempty"`
+	History           []llm.ChatMessage `json:"history,omitempty"`
+	ExpectedToolCalls []ToolCall        `json:"expected_tool_calls,omitempty"`
+	Invariant         bool              `json:"invariant,omitempty"`
 }
 
 // FewShot is an auto-bootstrapped demonstration appended to a prompt.
@@ -175,6 +184,13 @@ func LoadJSONL(path string) ([]Example, error) {
 		}
 		if ex.ID == "" {
 			ex.ID = fmt.Sprintf("ex-%04d", len(examples)+1)
+		}
+		if len(ex.History) == 0 {
+			if rawMsgs, ok := raw["messages"]; ok {
+				if b, mErr := json.Marshal(rawMsgs); mErr == nil {
+					_ = json.Unmarshal(b, &ex.History)
+				}
+			}
 		}
 		for k, v := range raw {
 			if s, ok := v.(string); ok {

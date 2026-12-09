@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/alexandrmotologa/promptevolve/pkg/llm"
+	"github.com/alexandrmotologa/promptevolve/pkg/tokenizer"
 )
 
 // RunnerConfig controls concurrent evaluation and fitness computation.
@@ -211,9 +212,20 @@ func (r *Runner) evalRange(
 			for idx := range jobs {
 				ex := examples[idx]
 				sysPrompt, userPrompt := cand.RenderForExample(ex)
+				var hist []llm.ChatMessage
+				if len(ex.History) > 0 {
+					hist = make([]llm.ChatMessage, len(ex.History))
+					for i, h := range ex.History {
+						hist[i] = llm.ChatMessage{
+							Role:    h.Role,
+							Content: tokenizer.RenderTemplate(h.Content, ex.Variables),
+						}
+					}
+				}
 				resp, err := r.provider.Complete(ctx, llm.Request{
 					Model:        r.cfg.Model,
 					SystemPrompt: sysPrompt,
+					History:      hist,
 					UserPrompt:   userPrompt,
 					Temperature:  r.cfg.Temperature,
 					MaxTokens:    r.cfg.MaxTokens,

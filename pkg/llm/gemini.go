@@ -92,11 +92,27 @@ func (p *GeminiProvider) Complete(ctx context.Context, req Request) (Response, e
 	if req.JSONMode {
 		cfg.ResponseMimeType = "application/json"
 	}
+	contents := make([]geminiContent, 0, 1+len(req.History))
+	for _, h := range req.History {
+		if strings.TrimSpace(h.Content) == "" {
+			continue
+		}
+		role := "user"
+		if strings.EqualFold(h.Role, "assistant") || strings.EqualFold(h.Role, "model") {
+			role = "model"
+		}
+		contents = append(contents, geminiContent{
+			Role:  role,
+			Parts: []geminiPart{{Text: h.Content}},
+		})
+	}
+	contents = append(contents, geminiContent{
+		Role:  "user",
+		Parts: []geminiPart{{Text: req.UserPrompt}},
+	})
+
 	payload := geminiRequest{
-		Contents: []geminiContent{{
-			Role:  "user",
-			Parts: []geminiPart{{Text: req.UserPrompt}},
-		}},
+		Contents:         contents,
 		GenerationConfig: cfg,
 	}
 	if strings.TrimSpace(req.SystemPrompt) != "" {

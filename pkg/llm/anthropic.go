@@ -82,10 +82,18 @@ func (p *AnthropicProvider) Complete(ctx context.Context, req Request) (Response
 	if maxTok <= 0 {
 		maxTok = 1024
 	}
+	msgs := make([]anthropicMessage, 0, 1+len(req.History))
+	for _, h := range req.History {
+		if strings.TrimSpace(h.Content) != "" {
+			msgs = append(msgs, anthropicMessage{Role: h.Role, Content: h.Content})
+		}
+	}
+	msgs = append(msgs, anthropicMessage{Role: "user", Content: req.UserPrompt})
+
 	payload := anthropicRequest{
 		Model:       model,
 		System:      req.SystemPrompt,
-		Messages:    []anthropicMessage{{Role: "user", Content: req.UserPrompt}},
+		Messages:    msgs,
 		MaxTokens:   maxTok,
 		Temperature: req.Temperature,
 	}

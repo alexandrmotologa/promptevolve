@@ -52,10 +52,13 @@ func New(maxEntries int, filePath string) (*Store, error) {
 }
 
 // ComputeKey produces a deterministic SHA-256 key for a completion request.
-func ComputeKey(provider, model string, temperature float64, systemPrompt, userPrompt string) string {
+func ComputeKey(provider, model string, temperature float64, systemPrompt, userPrompt string, extra ...string) string {
 	h := sha256.New()
 	fmt.Fprintf(h, "%s|%s|%.4f|%d|%s|%d|%s",
 		provider, model, temperature, len(systemPrompt), systemPrompt, len(userPrompt), userPrompt)
+	for _, ex := range extra {
+		fmt.Fprintf(h, "|%d|%s", len(ex), ex)
+	}
 	return hex.EncodeToString(h.Sum(nil))
 }
 

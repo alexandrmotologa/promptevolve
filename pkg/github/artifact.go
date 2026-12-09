@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/alexandrmotologa/promptevolve/pkg/evaluator"
 	"github.com/alexandrmotologa/promptevolve/pkg/evolve"
 )
 
@@ -79,4 +80,110 @@ func writeYAMLBlock(sb *strings.Builder, text, indent string) {
 		sb.WriteString(line)
 		sb.WriteByte('\n')
 	}
+}
+
+// LoadPromptCandidate reads either a compiled .prompt.yaml artifact or a plain text prompt file.
+func LoadPromptCandidate(path string) (evaluator.PromptCandidate, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return evaluator.PromptCandidate{}, fmt.Errorf("read prompt %s: %w", path, err)
+	}
+	low := strings.ToLower(path)
+	if !strings.HasSuffix(low, ".yaml") && !strings.HasSuffix(low, ".yml") {
+		return evaluator.PromptCandidate{
+			ID:           filepath.Base(path),
+			SystemPrompt: string(data),
+		}, nil
+	}
+
+	cand := evaluator.PromptCandidate{ID: filepath.Base(path)}
+	lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
+	var sysBuf []string
+	inSys := false
+	inFewShots := false
+	var curShot *evaluator.FewShot
+	shotField := ""
+	var shotBuf []string
+
+	flushShotField := func() {
+		if curShot == nil || shotField == "" {
+			return
+		}
+		val := strings.TrimSpace(strings.Join(shotBuf, "\n"))
+		switch shotField {
+		case "input":
+			curShot.Input = val
+		case "reasoning":
+			curShot.Reasoning = val
+		case "output":
+			curShot.Output = val
+		}
+		shotField = ""
+		shotBuf = nil
+	}
+
+	for _, raw := range lines {
+		trimmed := strings.TrimSpace(raw)
+		indent := len(raw) - len(strings.TrimLeft(raw, " "))
+
+		if indent == 0 {
+			if inSys {
+				inSys = false
+			}
+			if inFewShots {
+				flushShotField()
+				if curShot != nil {
+					cand.FewShots = append(cand.FewShots, *curShot)
+					curShot = nil
+				}
+				inFewShots = false
+			}
+			switch {
+			case strings.HasPrefix(trimmed, "candidate_id:"):
+				cand.ID = strings.Trim(strings.TrimSpace(strings.TrimPrefix(trimmed, "candidate_id:")), `"`)
+			case trimmed == "system_prompt: |":
+				inSys = true
+			case trimmed == "few_shots:":
+				inFewShots = true
+			}
+			continue
+		}
+
+		if inSys {
+			if len(raw) >= 2 && raw[:2] == "  " {
+				sysBuf = append(sysBuf, raw[2:])
+			} else {
+				sysBuf = append(sysBuf, trimmed)
+			}
+			continue
+		}
+
+		if inFewShots {
+			if strings.HasPrefix(trimmed, "- input: |") {
+				flushShotField()
+				if curShot != nil {
+					cand.FewShots = append(cand.FewShots, *curShot)
+				}
+				curShot = &evaluator.FewShot{}
+				shotField = "input"
+				continue
+			}
+			if indent <= 4 && (trimmed == "reasoning: |" || trimmed == "output: |") {
+				flushShotField()
+				shotField = strings.TrimSuffix(trimmed, ": |")
+				continue
+			}
+			if len(raw) >= 6 && raw[:6] == "      " {
+				shotBuf = append(shotBuf, raw[6:])
+			} else if shotField != "" {
+				shotBuf = append(shotBuf, trimmed)
+			}
+		}
+	}
+	flushShotField()
+	if curShot != nil {
+		cand.FewShots = append(cand.FewShots, *curShot)
+	}
+	cand.SystemPrompt = strings.TrimSpace(strings.Join(sysBuf, "\n"))
+	return cand, nil
 }

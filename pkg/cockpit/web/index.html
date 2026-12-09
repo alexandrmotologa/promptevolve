@@ -130,9 +130,12 @@
           <div class="panel-header">
             <div>
               <h2 id="inspector-title">Candidate Inspector</h2>
-              <p class="panel-desc" id="inspector-meta">Select a node in the phylogeny tree to inspect its compiled prompt.</p>
+              <p class="panel-desc" id="inspector-meta">Select a node in the phylogeny tree or Pareto chart to inspect its compiled prompt.</p>
             </div>
-            <div class="inspector-badges" id="inspector-badges"></div>
+            <div class="inspector-badges">
+              <div id="inspector-badges" class="inspector-badges"></div>
+              <button id="insp-compare-btn" class="btn btn-secondary btn-xs" type="button">Compare with Baseline</button>
+            </div>
           </div>
           <div class="inspector-body">
             <div>

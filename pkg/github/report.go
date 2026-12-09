@@ -108,7 +108,7 @@ func RenderHTMLReport(res evolve.EvolutionResult) string {
   </div>
   <div class="kpis">
     <div class="card"><div class="label">Holdout Accuracy</div><div class="val">%.1f%% -> %.1f%% (%+.1f%%)</div></div>
-    <div class="card"><div class="label">Prompt Tokens</div><div class="val">%d -> %d (%+.1f%%)</div></div>
+    <div class="card"><div class="label">Prompt Tokens</div><div class="val">%d -> %d (%+.1f%%)</div><div class="label">Est. $%.2f saved / 1M calls</div></div>
     <div class="card"><div class="label">P95 Latency</div><div class="val">%.1f ms</div></div>
     <div class="card"><div class="label">API Spend</div><div class="val">$%.4f</div></div>
   </div>
@@ -144,7 +144,7 @@ func RenderHTMLReport(res evolve.EvolutionResult) string {
 		res.DurationMs,
 		gateBadge,
 		baseAcc, bestAcc, deltaAcc,
-		baseTok, bestTok, res.TokenDeltaPct,
+		baseTok, bestTok, res.TokenDeltaPct, res.EstSavingsPer1MCalls,
 		res.BestHoldout.P95LatencyMs,
 		res.Usage.EstimatedCostUSD,
 		res.McNemar.N11, res.McNemar.N10, res.McNemar.N01, res.McNemar.N00,

@@ -58,6 +58,7 @@ type Config struct {
 	OutPath        string               `json:"out"`
 	Port           int                  `json:"port"`
 	Seed           int64                `json:"seed"`
+	Strategy       string               `json:"strategy"`
 	GitHub         GitHubConfig         `json:"github"`
 	Matrix         []MatrixTargetConfig `json:"matrix,omitempty"`
 }
@@ -85,6 +86,7 @@ func Default() Config {
 		OutPath:        ".prompts/optimized.prompt.yaml",
 		Port:           8282,
 		Seed:           42,
+		Strategy:       "balanced",
 		GitHub: GitHubConfig{
 			RequireGate: true,
 		},
@@ -330,6 +332,8 @@ func applyTopKey(cfg *Config, k, v string) {
 		if n, err := strconv.ParseInt(v, 10, 64); err == nil {
 			cfg.Seed = n
 		}
+	case "strategy":
+		cfg.Strategy = v
 	}
 }
 

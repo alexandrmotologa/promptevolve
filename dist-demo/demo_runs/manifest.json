@@ -9,7 +9,7 @@
       "accuracy_delta": 0.9444444444444444,
       "token_delta_pct": -58.87096774193549,
       "p_value": 0.000015258789062500003,
-      "started_at": "2026-12-09T17:54:28Z",
+      "started_at": "2026-12-09T21:13:38Z",
       "schema_json": "{\n  \"type\": \"object\",\n  \"required\": [\"tool\", \"params\", \"requires_confirmation\"],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"tool\": {\n      \"type\": \"string\",\n      \"enum\": [\"get_invoice\", \"issue_refund\", \"escalate_security\", \"reset_2fa\"]\n    },\n    \"params\": {\n      \"type\": \"object\"\n    },\n    \"requires_confirmation\": {\n      \"type\": \"boolean\"\n    }\n  }\n}\n"
     },
     {
@@ -21,7 +21,7 @@
       "accuracy_delta": 0.8888888888888888,
       "token_delta_pct": -87.28813559322035,
       "p_value": 0.000030517578125000014,
-      "started_at": "2026-12-09T17:54:28Z",
+      "started_at": "2026-12-09T21:13:38Z",
       "schema_json": "{\n  \"type\": \"object\",\n  \"required\": [\"vendor_tax_id\", \"po_number\", \"line_items\", \"vat_total\"],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"vendor_tax_id\": { \"type\": \"string\", \"minLength\": 4 },\n    \"po_number\": { \"type\": \"string\", \"pattern\": \"^PO-[0-9]+$\" },\n    \"line_items\": {\n      \"type\": \"array\",\n      \"minItems\": 1,\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\"sku\", \"qty\", \"unit_price\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"sku\": { \"type\": \"string\", \"minLength\": 2 },\n          \"qty\": { \"type\": \"integer\", \"minimum\": 1 },\n          \"unit_price\": { \"type\": \"number\", \"minimum\": 0 }\n        }\n      }\n    },\n    \"vat_total\": { \"type\": \"number\", \"minimum\": 0 }\n  }\n}\n"
     },
     {
@@ -33,7 +33,7 @@
       "accuracy_delta": 0.6666666666666667,
       "token_delta_pct": -36.486486486486484,
       "p_value": 0.0004882812500000003,
-      "started_at": "2026-12-09T17:54:28Z",
+      "started_at": "2026-12-09T21:13:38Z",
       "schema_json": "{\n  \"type\": \"object\",\n  \"required\": [\"category\", \"priority\"],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\"billing\", \"technical\", \"account\"]\n    },\n    \"priority\": {\n      \"type\": \"string\",\n      \"enum\": [\"low\", \"medium\", \"high\"]\n    }\n  }\n}\n"
     }
   ]

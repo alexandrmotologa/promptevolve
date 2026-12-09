@@ -6,10 +6,17 @@ import (
 	"sync/atomic"
 )
 
+// ChatMessage represents a single turn in conversation history.
+type ChatMessage struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+
 // Request defines a chat completion request sent to an LLM provider.
 type Request struct {
 	Model        string
 	SystemPrompt string
+	History      []ChatMessage
 	UserPrompt   string
 	Temperature  float64
 	MaxTokens    int

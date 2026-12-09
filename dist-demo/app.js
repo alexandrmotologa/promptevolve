@@ -40,6 +40,7 @@
     inspTitle: document.getElementById("inspector-title"),
     inspMeta: document.getElementById("inspector-meta"),
     inspBadges: document.getElementById("inspector-badges"),
+    inspCompareBtn: document.getElementById("insp-compare-btn"),
     inspPrompt: document.getElementById("inspector-prompt"),
     inspShots: document.getElementById("inspector-fewshots"),
     diffLeft: document.getElementById("diff-left"),
@@ -454,6 +455,15 @@
   });
 
   els.pgRunBtn.addEventListener("click", runPlayground);
+  els.inspCompareBtn.addEventListener("click", () => {
+    const res = state.fullResult || (state.snapshot && state.snapshot.result);
+    if (res && res.baseline && state.selectedID) {
+      els.diffLeft.value = res.baseline.candidate.id;
+      els.diffRight.value = state.selectedID;
+      loadDiff();
+    }
+    activateTab("diff");
+  });
   els.sbAlpha.addEventListener("change", recomputeSandboxMcNemar);
   els.sbValidateBtn.addEventListener("click", validateSandboxJSON);
   els.lnStartBtn.addEventListener("click", startLauncherSweep);
@@ -599,8 +609,11 @@
     const bTok = candReport(res.baseline).prompt_tokens || 0;
     const wTok = candReport(res.best).prompt_tokens || 0;
     const tDelta = Number(res.token_delta_pct || 0);
+    const sav1M = Number(res.est_savings_per_1m_calls || 0);
     els.kpiTok.textContent = `${wTok} (${tDelta >= 0 ? "+" : ""}${tDelta.toFixed(1)}%)`;
-    els.kpiTokSub.textContent = `Baseline ${bTok} tokens -> Evolved ${wTok} tokens`;
+    els.kpiTokSub.textContent = sav1M > 0
+      ? `Baseline ${bTok}t -> ${wTok}t | ~$${sav1M.toFixed(2)} saved / 1M calls`
+      : `Baseline ${bTok} tokens -> Evolved ${wTok} tokens`;
 
     const mc = res.mcnemar || {};
     els.kpiMc.textContent = mc.significant ? `PASS p=${Number(mc.p_value).toFixed(4)}` : `p=${Number(mc.p_value || 1).toFixed(4)}`;
@@ -799,8 +812,8 @@
       const isP = paretoSet.has(ind.candidate.id);
       const fill = isWin ? "#10b981" : (isP ? "#38bdf8" : "#64748b");
       const r = isWin ? 6 : (isP ? 5 : 4);
-      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" opacity="0.9">
-        <title>${esc(ind.candidate.id)}: acc ${pct(rep.accuracy)}, ${rep.prompt_tokens} tokens</title>
+      svg += `<circle class="pareto-point" data-id="${esc(ind.candidate.id)}" style="cursor:pointer" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" opacity="0.9">
+        <title>${esc(ind.candidate.id)}: acc ${pct(rep.accuracy)}, ${rep.prompt_tokens} tokens (click to inspect)</title>
       </circle>`;
     });
 
@@ -808,6 +821,9 @@
     svg += `<text x="${w - 86}" y="${h - 8}" fill="#93a1b8" font-size="10" font-family="monospace">${maxTok} tokens</text>`;
     svg += `</svg>`;
     els.paretoChart.innerHTML = svg;
+    els.paretoChart.querySelectorAll(".pareto-point").forEach((pt) => {
+      pt.addEventListener("click", () => selectCandidate(pt.dataset.id));
+    });
   }
 
   function renderCrossMatrix(snap) {
@@ -1135,8 +1151,13 @@
 
   async function runPlayground() {
     els.pgErr.style.display = "none";
-    if (state.mode !== "local" && !els.pgBaseURL.value.trim()) {
-      // In Demo mode without a custom endpoint, run WASM metric scoring against Expected Output
+    if (state.mode !== "local") {
+      const hasBYOK = Boolean(els.pgBaseURL.value.trim() || els.pgAPIKey.value.trim());
+      if (hasBYOK) {
+        await runBrowserBYOKPlayground();
+        return;
+      }
+      // Without a custom endpoint/key, run local Go WASM metric scoring on holdout items
       const expected = els.pgExpected.value.trim();
       const res = state.fullResult || (state.snapshot && state.snapshot.result);
       const traces = (res && res.best_holdout && res.best_holdout.results) || [];
@@ -1152,7 +1173,7 @@
         }
         return;
       }
-      els.pgErr.textContent = "Demo mode validates holdout items locally via Go WASM, or supply a custom OpenAI-compatible Base URL + API Key.";
+      els.pgErr.textContent = "Demo mode validates holdout items locally via Go WASM, or enter an OpenAI-compatible Base URL / API Key for live browser inference.";
       els.pgErr.style.display = "block";
       return;
     }
@@ -1185,6 +1206,89 @@
       const data = await resp.json();
       const b = data.baseline || {};
       const c = data.candidate || {};
+      els.pgBaseOut.textContent = b.error ? `ERROR: ${b.error}` : (b.output || "");
+      els.pgCandOut.textContent = c.error ? `ERROR: ${c.error}` : (c.output || "");
+      els.pgBaseMeta.textContent = formatSideMeta(b);
+      els.pgBaseMeta.className = b.passed === true ? "pill pill-pass" : (b.passed === false ? "pill pill-fail" : "pill pill-muted");
+      els.pgCandMeta.textContent = formatSideMeta(c);
+      els.pgCandMeta.className = c.passed === true ? "pill pill-pass" : (c.passed === false ? "pill pill-fail" : "pill pill-muted");
+    } finally {
+      els.pgRunBtn.disabled = false;
+    }
+  }
+
+  function resolveBrowserBaseURL(provider, customURL) {
+    if (customURL && customURL.trim()) return customURL.trim().replace(/\/+$/, "");
+    switch ((provider || "").toLowerCase()) {
+      case "groq": return "https://api.groq.com/openai/v1";
+      case "openrouter": return "https://openrouter.ai/api/v1";
+      case "ollama": return "http://localhost:11434/v1";
+      default: return "https://api.openai.com/v1";
+    }
+  }
+
+  async function runBrowserBYOKPlayground() {
+    const input = els.pgInput.value.trim();
+    if (!input) {
+      els.pgErr.textContent = "User Input is required.";
+      els.pgErr.style.display = "block";
+      return;
+    }
+    const cands = dedupeCandidates((state.snapshot && state.snapshot.candidates) || []);
+    const res = state.fullResult || (state.snapshot && state.snapshot.result);
+    const baseCand = res && res.baseline ? res.baseline.candidate : cands[0].candidate;
+    const selInd = cands.find((c) => c.candidate.id === els.pgCandidate.value) || (res && res.best);
+    const selCand = selInd ? selInd.candidate : baseCand;
+
+    const baseURL = resolveBrowserBaseURL(els.pgProvider.value, els.pgBaseURL.value);
+    const apiKey = els.pgAPIKey.value.trim();
+    const model = els.pgModel.value.trim() || "gpt-4o-mini";
+    const expected = els.pgExpected.value.trim();
+    const schema = (state.activeManifestItem && state.activeManifestItem.schema_json) || "";
+
+    els.pgRunBtn.disabled = true;
+    els.pgBaseOut.textContent = "Running in browser (BYOK)...";
+    els.pgCandOut.textContent = "Running in browser (BYOK)...";
+
+    async function callOne(cand) {
+      const t0 = performance.now();
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
+        const r = await fetch(`${baseURL}/chat/completions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model,
+            temperature: 0,
+            messages: [
+              { role: "system", content: renderCandidateFull(cand) },
+              { role: "user", content: input }
+            ]
+          })
+        });
+        const latencyMs = Math.round(performance.now() - t0);
+        if (!r.ok) {
+          return { error: `HTTP ${r.status}: ${await r.text()}`, latency_ms: latencyMs, tokens: 0 };
+        }
+        const data = await r.json();
+        const content = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
+        const usage = data.usage || {};
+        const tokens = (usage.prompt_tokens || 0) + (usage.completion_tokens || 0);
+        const side = { output: content, latency_ms: latencyMs, tokens };
+        if ((expected || schema) && state.wasmReady) {
+          const scored = JSON.parse(window.promptevolveWasm.scoreOutput(els.pgMetric.value, schema, expected, content));
+          side.passed = scored.passed;
+          side.score = scored.score;
+        }
+        return side;
+      } catch (err) {
+        return { error: err.message || String(err), latency_ms: Math.round(performance.now() - t0), tokens: 0 };
+      }
+    }
+
+    try {
+      const [b, c] = await Promise.all([callOne(baseCand), callOne(selCand)]);
       els.pgBaseOut.textContent = b.error ? `ERROR: ${b.error}` : (b.output || "");
       els.pgCandOut.textContent = c.error ? `ERROR: ${c.error}` : (c.output || "");
       els.pgBaseMeta.textContent = formatSideMeta(b);
