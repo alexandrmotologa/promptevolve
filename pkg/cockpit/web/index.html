@@ -18,10 +18,19 @@
         <select id="run-select" class="run-select" aria-label="Switch saved run">
           <option value="">No saved runs</option>
         </select>
+        <span id="mode-badge" class="pill pill-mono">Detecting...</span>
         <span id="status-badge" class="pill pill-idle">Idle</span>
         <span id="heap-badge" class="pill pill-mono">Heap -- MB</span>
       </div>
       <div class="topbar-actions">
+        <div class="replay-group">
+          <button id="replay-btn" class="btn btn-secondary" type="button">Replay Evolution</button>
+          <select id="replay-speed" class="speed-select" aria-label="Replay speed">
+            <option value="1">1x</option>
+            <option value="3" selected>3x</option>
+            <option value="0">Instant</option>
+          </select>
+        </div>
         <button id="open-launcher-btn" class="btn btn-secondary" type="button">New Run</button>
         <label class="btn btn-secondary" for="upload-run-input">Load Run JSON</label>
         <input id="upload-run-input" type="file" accept=".json" hidden>
@@ -144,7 +153,7 @@
           <div class="panel-header diff-controls">
             <div>
               <h2>Interactive Prompt Diff</h2>
-              <p class="panel-desc">Compare any two evolutionary variants line by line.</p>
+              <p class="panel-desc">Compare any two evolutionary variants line by line with token and accuracy deltas.</p>
             </div>
             <div class="diff-selectors">
               <label class="select-group">
@@ -232,12 +241,12 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <h2>Live Prompt Playground</h2>
-              <p class="panel-desc">Run an ad-hoc input through Baseline and any evolved candidate side by side.</p>
+              <h2>Live Prompt &amp; McNemar Playground</h2>
+              <p class="panel-desc" id="pg-subtitle">Run an ad-hoc input through Baseline and any evolved candidate side by side.</p>
             </div>
             <button id="pg-run-btn" class="btn btn-primary" type="button">Run Side-by-Side</button>
           </div>
-          <div class="form-grid">
+          <div class="form-grid" id="pg-llm-controls">
             <label class="field">
               <span>Candidate Variant</span>
               <select id="pg-candidate"></select>
@@ -297,6 +306,46 @@
             </div>
           </div>
         </div>
+
+        <div class="panel" id="wasm-sandbox-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Clause Ablation &amp; Live McNemar Gate</h2>
+              <p class="panel-desc">Toggle prompt clauses or test JSON Schema conformance via Go WebAssembly to recompute tokens and McNemar p-values live.</p>
+            </div>
+            <div class="sandbox-controls">
+              <label class="select-group">
+                <span>Alpha</span>
+                <select id="sb-alpha">
+                  <option value="0.05">p &lt; 0.05</option>
+                  <option value="0.01" selected>p &lt; 0.01</option>
+                  <option value="0.001">p &lt; 0.001</option>
+                </select>
+              </label>
+              <span id="sb-gate-badge" class="pill pill-muted">Gate --</span>
+            </div>
+          </div>
+          <div class="two-col-cards">
+            <div class="subpanel">
+              <div class="subpanel-head">
+                <strong>Candidate Clauses (Toggle to Prune)</strong>
+                <span id="sb-tokens-pill" class="pill pill-mono">0 tokens</span>
+              </div>
+              <div id="sb-clauses" class="clauses-list">
+                <div class="empty-state" style="padding:16px">Load a run to inspect prompt clauses.</div>
+              </div>
+            </div>
+            <div class="subpanel">
+              <div class="subpanel-head">
+                <strong>Live Schema Validator &amp; McNemar Readout</strong>
+                <button id="sb-validate-btn" class="btn btn-secondary btn-xs" type="button">Validate JSON</button>
+              </div>
+              <textarea id="sb-json-input" class="mono-textarea" rows="5" placeholder='Paste JSON output to validate against active preset schema.json...'></textarea>
+              <div id="sb-schema-status" class="pill pill-muted" style="align-self:flex-start">Awaiting validation</div>
+              <div id="sb-mcnemar-readout" class="code-block" style="max-height:140px">McNemar readout ready.</div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 5: RUN LAUNCHER -->
@@ -311,6 +360,9 @@
               <button id="launch-stop-btn" class="btn btn-secondary" type="button">Stop Sweep</button>
               <button id="launch-start-btn" class="btn btn-primary" type="button">Start Optimization</button>
             </div>
+          </div>
+          <div id="ln-demo-notice" class="demo-banner" style="display:none">
+            Running in browser Demo Mode: click <strong>Replay Evolution</strong> in the header to stream recorded Go sweeps, or run <code>promptevolve cockpit</code> locally for live LLM API optimization.
           </div>
           <div class="form-grid">
             <label class="field">

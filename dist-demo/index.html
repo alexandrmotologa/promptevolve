@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>promptevolve Cockpit</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">PE</div>
+        <div class="brand-title">
+          <h1>promptevolve</h1>
+          <span class="subtitle">Evolutionary Prompt Compiler Studio</span>
+        </div>
+        <select id="run-select" class="run-select" aria-label="Switch saved run">
+          <option value="">No saved runs</option>
+        </select>
+        <span id="mode-badge" class="pill pill-mono">Detecting...</span>
+        <span id="status-badge" class="pill pill-idle">Idle</span>
+        <span id="heap-badge" class="pill pill-mono">Heap -- MB</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="replay-group">
+          <button id="replay-btn" class="btn btn-secondary" type="button">Replay Evolution</button>
+          <select id="replay-speed" class="speed-select" aria-label="Replay speed">
+            <option value="1">1x</option>
+            <option value="3" selected>3x</option>
+            <option value="0">Instant</option>
+          </select>
+        </div>
+        <button id="open-launcher-btn" class="btn btn-secondary" type="button">New Run</button>
+        <label class="btn btn-secondary" for="upload-run-input">Load Run JSON</label>
+        <input id="upload-run-input" type="file" accept=".json" hidden>
+        <a id="export-yaml-btn" class="btn btn-primary" href="/api/export.yaml" download>Export YAML</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Optimization Summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Holdout Accuracy</span>
+        <div class="kpi-value" id="kpi-accuracy">--</div>
+        <span class="kpi-sub" id="kpi-accuracy-sub">Waiting for holdout results</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Prompt Tokens</span>
+        <div class="kpi-value" id="kpi-tokens">--</div>
+        <span class="kpi-sub" id="kpi-tokens-sub">Baseline vs evolved length</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">McNemar Gate (p &lt; 0.01)</span>
+        <div class="kpi-value" id="kpi-mcnemar">--</div>
+        <span class="kpi-sub" id="kpi-mcnemar-sub">Paired significance test</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">API Usage &amp; Latency</span>
+        <div class="kpi-value" id="kpi-usage">--</div>
+        <span class="kpi-sub" id="kpi-usage-sub">Spend, cache hits, P95 latency</span>
+      </article>
+    </section>
+
+    <nav class="tab-bar" role="tablist" aria-label="Cockpit Views">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">Phylogeny &amp; Fitness</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="diff">Diff Studio</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="matrix">Confusion &amp; Traces</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="playground">Playground</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="launcher">Run Launcher</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="events">Live Event Stream</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: PHYLOGENY & FITNESS -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="overview-grid">
+          <div class="panel panel-wide">
+            <div class="panel-header">
+              <div>
+                <h2>Prompt Phylogeny Tree</h2>
+                <p class="panel-desc">Click any node to inspect its prompt, few-shot demonstrations, and validation score.</p>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><i class="dot dot-base"></i>Baseline</span>
+                <span class="legend-item"><i class="dot dot-pareto"></i>Pareto</span>
+                <span class="legend-item"><i class="dot dot-win"></i>Winner</span>
+              </div>
+            </div>
+            <div id="phylogeny-container" class="svg-scroll">
+              <div class="empty-state">Load an evolution run JSON or start a sweep in Run Launcher.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Generation Fitness Trajectory</h2>
+                <p class="panel-desc">Best fitness, validation accuracy, and mean fitness per generation.</p>
+              </div>
+            </div>
+            <div id="fitness-chart-container" class="chart-box">
+              <div class="empty-state">No generation data yet.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Pareto Frontier (Accuracy vs Tokens)</h2>
+                <p class="panel-desc">Non-dominated candidates maximizing accuracy at minimum token cost.</p>
+              </div>
+            </div>
+            <div id="pareto-chart-container" class="chart-box">
+              <div class="empty-state">No candidate points yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="cross-matrix-panel" class="panel" style="display:none">
+          <div class="panel-header">
+            <div>
+              <h2>Cross-Model Transfer Matrix</h2>
+              <p class="panel-desc">Baseline vs evolved accuracy and P95 latency across evaluated models.</p>
+            </div>
+          </div>
+          <div id="cross-matrix-table" class="table-wrap"></div>
+        </div>
+
+        <div class="panel inspector-panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="inspector-title">Candidate Inspector</h2>
+              <p class="panel-desc" id="inspector-meta">Select a node in the phylogeny tree to inspect its compiled prompt.</p>
+            </div>
+            <div class="inspector-badges" id="inspector-badges"></div>
+          </div>
+          <div class="inspector-body">
+            <div>
+              <h3>System Prompt</h3>
+              <pre id="inspector-prompt" class="code-block">No candidate selected.</pre>
+            </div>
+            <div>
+              <h3>Bootstrapped Few-Shot Examples</h3>
+              <div id="inspector-fewshots" class="fewshots-list">None</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DIFF STUDIO -->
+      <section id="tab-diff" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header diff-controls">
+            <div>
+              <h2>Interactive Prompt Diff</h2>
+              <p class="panel-desc">Compare any two evolutionary variants line by line with token and accuracy deltas.</p>
+            </div>
+            <div class="diff-selectors">
+              <label class="select-group">
+                <span>Left</span>
+                <select id="diff-left"></select>
+              </label>
+              <label class="select-group">
+                <span>Right</span>
+                <select id="diff-right"></select>
+              </label>
+              <button id="diff-swap-btn" class="btn btn-secondary" type="button">Swap</button>
+            </div>
+          </div>
+          <div id="diff-meta" class="diff-meta-bar"></div>
+          <div id="diff-output" class="diff-grid">
+            <div class="empty-state">Select two candidates to render diff.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CONFUSION MATRIX & SAMPLE TRACES -->
+      <section id="tab-matrix" class="tab-panel">
+        <div class="matrix-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>McNemar Contingency Table</h2>
+                <p class="panel-desc">Paired holdout agreement between baseline and evolved prompt.</p>
+              </div>
+            </div>
+            <div id="mcnemar-table-container" class="table-wrap">
+              <div class="empty-state">No McNemar data available.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Holdout Confusion Matrix</h2>
+                <p class="panel-desc">Precision, recall, F1, and P50/P95/P99 latency on untouched holdout items.</p>
+              </div>
+            </div>
+            <div id="confusion-table-container" class="table-wrap">
+              <div class="empty-state">No confusion matrix available.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Holdout Sample Trace Comparison</h2>
+              <p class="panel-desc">Inspect exact gains, regressions, and remaining failures per test item.</p>
+            </div>
+            <div class="filter-group" role="group" aria-label="Filter traces">
+              <button class="filter-btn active" data-filter="all" type="button">All</button>
+              <button class="filter-btn" data-filter="gain" type="button">Gains (n01)</button>
+              <button class="filter-btn" data-filter="regression" type="button">Regressions (n10)</button>
+              <button class="filter-btn" data-filter="fail" type="button">Remaining Fails</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="trace-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Input</th>
+                  <th>Expected</th>
+                  <th>Baseline Output</th>
+                  <th>Evolved Output</th>
+                  <th>Outcome</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="trace-tbody">
+                <tr><td colspan="7" class="empty-cell">No holdout traces available.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: INTERACTIVE PLAYGROUND -->
+      <section id="tab-playground" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Live Prompt &amp; McNemar Playground</h2>
+              <p class="panel-desc" id="pg-subtitle">Run an ad-hoc input through Baseline and any evolved candidate side by side.</p>
+            </div>
+            <button id="pg-run-btn" class="btn btn-primary" type="button">Run Side-by-Side</button>
+          </div>
+          <div class="form-grid" id="pg-llm-controls">
+            <label class="field">
+              <span>Candidate Variant</span>
+              <select id="pg-candidate"></select>
+            </label>
+            <label class="field">
+              <span>Provider</span>
+              <select id="pg-provider">
+                <option value="openai">openai</option>
+                <option value="anthropic">anthropic</option>
+                <option value="gemini">gemini</option>
+                <option value="groq">groq</option>
+                <option value="openrouter">openrouter</option>
+                <option value="ollama">ollama</option>
+                <option value="custom">custom</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Model</span>
+              <input id="pg-model" type="text" placeholder="gpt-4o-mini">
+            </label>
+            <label class="field">
+              <span>Base URL (optional)</span>
+              <input id="pg-baseurl" type="text" placeholder="http://localhost:11434/v1">
+            </label>
+            <label class="field">
+              <span>API Key (optional, defaults to env)</span>
+              <input id="pg-apikey" type="password" placeholder="Uses server environment key if blank">
+            </label>
+            <label class="field">
+              <span>Metric (optional)</span>
+              <select id="pg-metric">
+                <option value="exact">exact</option>
+                <option value="json-schema">json-schema</option>
+                <option value="semantic">semantic</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-grid-two">
+            <label class="field">
+              <span>User Input</span>
+              <textarea id="pg-input" rows="4" placeholder="Enter a test message or click Test on any holdout trace..."></textarea>
+            </label>
+            <label class="field">
+              <span>Expected Output (optional, for scoring)</span>
+              <textarea id="pg-expected" rows="4" placeholder='{"category":"technical","priority":"high"}'></textarea>
+            </label>
+          </div>
+          <div id="pg-error" class="form-error" style="display:none"></div>
+          <div class="two-col-cards">
+            <div class="subpanel">
+              <div class="subpanel-head"><strong>Baseline Output</strong><span id="pg-base-meta" class="pill pill-muted">--</span></div>
+              <pre id="pg-base-out" class="code-block">Run a test input to inspect baseline output.</pre>
+            </div>
+            <div class="subpanel">
+              <div class="subpanel-head"><strong>Selected Candidate Output</strong><span id="pg-cand-meta" class="pill pill-muted">--</span></div>
+              <pre id="pg-cand-out" class="code-block">Run a test input to inspect candidate output.</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="wasm-sandbox-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Clause Ablation &amp; Live McNemar Gate</h2>
+              <p class="panel-desc">Toggle prompt clauses or test JSON Schema conformance via Go WebAssembly to recompute tokens and McNemar p-values live.</p>
+            </div>
+            <div class="sandbox-controls">
+              <label class="select-group">
+                <span>Alpha</span>
+                <select id="sb-alpha">
+                  <option value="0.05">p &lt; 0.05</option>
+                  <option value="0.01" selected>p &lt; 0.01</option>
+                  <option value="0.001">p &lt; 0.001</option>
+                </select>
+              </label>
+              <span id="sb-gate-badge" class="pill pill-muted">Gate --</span>
+            </div>
+          </div>
+          <div class="two-col-cards">
+            <div class="subpanel">
+              <div class="subpanel-head">
+                <strong>Candidate Clauses (Toggle to Prune)</strong>
+                <span id="sb-tokens-pill" class="pill pill-mono">0 tokens</span>
+              </div>
+              <div id="sb-clauses" class="clauses-list">
+                <div class="empty-state" style="padding:16px">Load a run to inspect prompt clauses.</div>
+              </div>
+            </div>
+            <div class="subpanel">
+              <div class="subpanel-head">
+                <strong>Live Schema Validator &amp; McNemar Readout</strong>
+                <button id="sb-validate-btn" class="btn btn-secondary btn-xs" type="button">Validate JSON</button>
+              </div>
+              <textarea id="sb-json-input" class="mono-textarea" rows="5" placeholder='Paste JSON output to validate against active preset schema.json...'></textarea>
+              <div id="sb-schema-status" class="pill pill-muted" style="align-self:flex-start">Awaiting validation</div>
+              <div id="sb-mcnemar-readout" class="code-block" style="max-height:140px">McNemar readout ready.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: RUN LAUNCHER -->
+      <section id="tab-launcher" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Launch Evolutionary Optimization</h2>
+              <p class="panel-desc">Start a live optimization sweep from the browser and stream updates via SSE.</p>
+            </div>
+            <div class="topbar-actions">
+              <button id="launch-stop-btn" class="btn btn-secondary" type="button">Stop Sweep</button>
+              <button id="launch-start-btn" class="btn btn-primary" type="button">Start Optimization</button>
+            </div>
+          </div>
+          <div id="ln-demo-notice" class="demo-banner" style="display:none">
+            Running in browser Demo Mode: click <strong>Replay Evolution</strong> in the header to stream recorded Go sweeps, or run <code>promptevolve cockpit</code> locally for live LLM API optimization.
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Provider</span>
+              <select id="ln-provider">
+                <option value="openai">openai</option>
+                <option value="anthropic">anthropic</option>
+                <option value="gemini">gemini</option>
+                <option value="groq">groq</option>
+                <option value="openrouter">openrouter</option>
+                <option value="ollama">ollama</option>
+                <option value="custom">custom</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Model</span>
+              <input id="ln-model" type="text" placeholder="gpt-4o-mini">
+            </label>
+            <label class="field">
+              <span>Base URL (optional)</span>
+              <input id="ln-baseurl" type="text" placeholder="http://localhost:11434/v1">
+            </label>
+            <label class="field">
+              <span>API Key (optional)</span>
+              <input id="ln-apikey" type="password" placeholder="Uses server environment key if blank">
+            </label>
+            <label class="field">
+              <span>Metric</span>
+              <select id="ln-metric">
+                <option value="json-schema">json-schema</option>
+                <option value="exact">exact</option>
+                <option value="semantic">semantic</option>
+                <option value="llm-judge">llm-judge</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Generations / Population</span>
+              <div class="inline-pair">
+                <input id="ln-gens" type="number" min="1" max="30" value="4">
+                <input id="ln-pop" type="number" min="2" max="30" value="6">
+              </div>
+            </label>
+          </div>
+          <div class="form-grid-two">
+            <label class="field">
+              <span>Baseline System Prompt</span>
+              <textarea id="ln-prompt" rows="6" placeholder="Paste baseline system prompt..."></textarea>
+            </label>
+            <label class="field">
+              <span>JSON Schema (optional, for json-schema metric)</span>
+              <textarea id="ln-schema" rows="6" placeholder='{"type":"object","required":["category","priority"]}'></textarea>
+            </label>
+          </div>
+          <label class="field">
+            <span>Validation Dataset (JSONL, one {"input":..., "expected":...} per line)</span>
+            <textarea id="ln-dataset" rows="6" placeholder='{"id":"1","input":"...","expected":"..."}'></textarea>
+          </label>
+          <div class="checkbox-row">
+            <label><input id="ln-earlystop" type="checkbox" checked> Enable Wilson early-futility pruning</label>
+            <label><input id="ln-prune" type="checkbox" checked> Prune redundant clauses after sweep</label>
+          </div>
+          <div id="ln-status" class="form-error" style="display:none"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: LIVE EVENT STREAM -->
+      <section id="tab-events" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Live SSE Event Stream</h2>
+              <p class="panel-desc">Real-time mutation, evaluation, pruning, and significance gate events.</p>
+            </div>
+            <span id="sse-indicator" class="pill pill-muted">Connecting...</span>
+          </div>
+          <div id="event-log" class="event-log">
+            <div class="empty-state">Awaiting events...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/wasm_exec.js"></script>
+  <script src="/demo-config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -58,6 +58,8 @@ func main() {
 		err = runReport(os.Args[2:])
 	case "cockpit":
 		err = runCockpit(ctx, os.Args[2:])
+	case "export-demo":
+		err = runExportDemo(os.Args[2:])
 	case "version", "--version", "-v":
 		fmt.Printf("promptevolve v%s (%s %s/%s)\n", appVersion, runtime.Version(), runtime.GOOS, runtime.GOARCH)
 		return
@@ -92,6 +94,7 @@ Commands:
   synth-data  Generate schema-verified, MinHash-deduplicated adversarial JSONL test cases
   report      Export a standalone HTML report or GitHub Step Summary from a run JSON
   cockpit     Start the embedded web cockpit (live launcher, playground, multi-run switcher)
+  export-demo Export self-contained static web demo bundle (HTML/JS/CSS + WASM + run JSONs)
   version     Print version information
 `)
 }

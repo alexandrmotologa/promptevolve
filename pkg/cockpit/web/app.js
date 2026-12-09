@@ -2,17 +2,28 @@
   "use strict";
 
   const state = {
+    mode: "detecting", // "local" | "demo"
+    wasmReady: false,
+    manifest: [],
+    activeManifestItem: null,
+    fullResult: null,
     snapshot: null,
     selectedID: null,
     traceFilter: "all",
-    events: []
+    events: [],
+    replayTimer: null,
+    lastSandboxRunID: ""
   };
 
   const els = {
     runSelect: document.getElementById("run-select"),
+    modeBadge: document.getElementById("mode-badge"),
     statusBadge: document.getElementById("status-badge"),
     heapBadge: document.getElementById("heap-badge"),
+    replayBtn: document.getElementById("replay-btn"),
+    replaySpeed: document.getElementById("replay-speed"),
     openLauncherBtn: document.getElementById("open-launcher-btn"),
+    exportBtn: document.getElementById("export-yaml-btn"),
     kpiAcc: document.getElementById("kpi-accuracy"),
     kpiAccSub: document.getElementById("kpi-accuracy-sub"),
     kpiTok: document.getElementById("kpi-tokens"),
@@ -43,6 +54,7 @@
     sseIndicator: document.getElementById("sse-indicator"),
     uploadInput: document.getElementById("upload-run-input"),
     // Playground
+    pgSubtitle: document.getElementById("pg-subtitle"),
     pgCandidate: document.getElementById("pg-candidate"),
     pgProvider: document.getElementById("pg-provider"),
     pgModel: document.getElementById("pg-model"),
@@ -57,7 +69,17 @@
     pgBaseOut: document.getElementById("pg-base-out"),
     pgCandMeta: document.getElementById("pg-cand-meta"),
     pgCandOut: document.getElementById("pg-cand-out"),
+    // WASM Clause & Schema Sandbox
+    sbAlpha: document.getElementById("sb-alpha"),
+    sbGateBadge: document.getElementById("sb-gate-badge"),
+    sbTokensPill: document.getElementById("sb-tokens-pill"),
+    sbClauses: document.getElementById("sb-clauses"),
+    sbValidateBtn: document.getElementById("sb-validate-btn"),
+    sbJsonInput: document.getElementById("sb-json-input"),
+    sbSchemaStatus: document.getElementById("sb-schema-status"),
+    sbMcReadout: document.getElementById("sb-mcnemar-readout"),
     // Launcher
+    lnDemoNotice: document.getElementById("ln-demo-notice"),
     lnProvider: document.getElementById("ln-provider"),
     lnModel: document.getElementById("ln-model"),
     lnBaseURL: document.getElementById("ln-baseurl"),
@@ -93,6 +115,253 @@
     return ind.train_report || {};
   }
 
+  function syncURLParams(patch) {
+    try {
+      const url = new URL(window.location.href);
+      Object.entries(patch).forEach(([k, v]) => {
+        if (v == null || v === "") url.searchParams.delete(k);
+        else url.searchParams.set(k, String(v));
+      });
+      window.history.replaceState({}, "", url.toString());
+    } catch (_) { /* ignore */ }
+  }
+
+  function getURLParam(key) {
+    try {
+      return new URLSearchParams(window.location.search).get(key) || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  // Dual Transport Adapter: Go local server vs Vercel static/WASM replay
+  const CockpitTransport = {
+    async detectMode() {
+      if (window.__DEMO_MODE__ === true) {
+        state.mode = "demo";
+        return "demo";
+      }
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        const ct = res.headers.get("content-type") || "";
+        if (res.ok && ct.includes("application/json")) {
+          state.mode = "local";
+          return "local";
+        }
+      } catch (_) { /* fallback to demo */ }
+      state.mode = "demo";
+      return "demo";
+    },
+
+    async initWasm() {
+      const url = window.__WASM_URL__ || "/promptevolve.wasm";
+      if (typeof Go === "undefined") return false;
+      try {
+        const go = new Go();
+        const resp = await fetch(url);
+        if (!resp.ok) return false;
+        let mod;
+        if (WebAssembly.instantiateStreaming) {
+          mod = await WebAssembly.instantiateStreaming(resp, go.importObject);
+        } else {
+          const bytes = await resp.arrayBuffer();
+          mod = await WebAssembly.instantiate(bytes, go.importObject);
+        }
+        go.run(mod.instance);
+        state.wasmReady = typeof window.promptevolveWasm !== "undefined";
+        return state.wasmReady;
+      } catch (_) {
+        return false;
+      }
+    },
+
+    async listRuns() {
+      if (state.mode === "local") {
+        const resp = await fetch("/api/runs");
+        if (!resp.ok) return [];
+        const data = await resp.json();
+        return data.runs || [];
+      }
+      const resp = await fetch("/demo_runs/manifest.json", { cache: "no-store" });
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      state.manifest = data.runs || [];
+      return state.manifest;
+    },
+
+    async selectRun(file) {
+      if (state.mode === "local") {
+        const resp = await fetch("/api/runs/select", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file })
+        });
+        return resp.ok;
+      }
+      const resp = await fetch(`/demo_runs/${encodeURIComponent(file)}`, { cache: "no-store" });
+      if (!resp.ok) return false;
+      const runObj = await resp.json();
+      state.activeManifestItem = state.manifest.find((m) => m.file === file) || null;
+      loadRunIntoSnapshot(runObj);
+      return true;
+    },
+
+    async getDiff(leftID, rightID) {
+      if (state.mode === "local") {
+        const res = await fetch(`/api/diff?left=${encodeURIComponent(leftID)}&right=${encodeURIComponent(rightID)}`);
+        if (!res.ok) return null;
+        return res.json();
+      }
+      const cands = dedupeCandidates((state.snapshot && state.snapshot.candidates) || []);
+      const leftInd = cands.find((c) => c.candidate.id === leftID);
+      const rightInd = cands.find((c) => c.candidate.id === rightID);
+      if (!leftInd || !rightInd) return null;
+      const leftText = renderCandidateFull(leftInd.candidate);
+      const rightText = renderCandidateFull(rightInd.candidate);
+      const lines = state.wasmReady
+        ? JSON.parse(window.promptevolveWasm.lineDiff(leftText, rightText))
+        : jsLineDiff(leftText, rightText);
+      const leftTok = state.wasmReady ? window.promptevolveWasm.countTokens(leftText) : candReport(leftInd).prompt_tokens || 0;
+      const rightTok = state.wasmReady ? window.promptevolveWasm.countTokens(rightText) : candReport(rightInd).prompt_tokens || 0;
+      return {
+        left_id: leftID,
+        right_id: rightID,
+        left_tokens: leftTok,
+        right_tokens: rightTok,
+        left_accuracy: candReport(leftInd).accuracy || 0,
+        right_accuracy: candReport(rightInd).accuracy || 0,
+        lines
+      };
+    }
+  };
+
+  function renderCandidateFull(cand) {
+    let out = (cand.system_prompt || "").trim();
+    const shots = cand.few_shots || [];
+    if (shots.length > 0) {
+      out += "\n\n### Reference Examples\n";
+      shots.forEach((fs, idx) => {
+        out += `\nExample ${idx + 1}:\nInput: ${(fs.input || "").trim()}\n`;
+        if (fs.reasoning && fs.reasoning.trim()) {
+          out += `Reasoning: ${fs.reasoning.trim()}\n`;
+        }
+        out += `Output: ${(fs.output || "").trim()}\n`;
+      });
+    }
+    return out;
+  }
+
+  function jsLineDiff(a, b) {
+    const la = a.replace(/\r\n/g, "\n").split("\n");
+    const lb = b.replace(/\r\n/g, "\n").split("\n");
+    const m = la.length, n = lb.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        if (la[i] === lb[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+        else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const out = [];
+    let i = 0, j = 0;
+    while (i < m && j < n) {
+      if (la[i] === lb[j]) { out.push({ type: "same", text: la[i++] }); j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) out.push({ type: "del", text: la[i++] });
+      else out.push({ type: "add", text: lb[j++] });
+    }
+    while (i < m) out.push({ type: "del", text: la[i++] });
+    while (j < n) out.push({ type: "add", text: lb[j++] });
+    return out;
+  }
+
+  function loadRunIntoSnapshot(runObj) {
+    stopReplay();
+    state.fullResult = runObj;
+    state.events = [
+      { type: "start", message: `Loaded ${runObj.run_id} (${runObj.dataset_total || 0} examples)`, timestamp: runObj.started_at },
+      { type: "stats", message: `McNemar p=${Number((runObj.mcnemar && runObj.mcnemar.p_value) || 1).toFixed(6)}`, timestamp: runObj.completed_at },
+      { type: "complete", message: `Winner ${runObj.best ? runObj.best.candidate.id : ""}`, timestamp: runObj.completed_at }
+    ];
+    state.snapshot = {
+      running: false,
+      status: "completed",
+      events: state.events,
+      generations: runObj.generations || [],
+      candidates: runObj.all_individuals || [],
+      result: runObj
+    };
+    const qCand = getURLParam("cand");
+    state.selectedID = qCand || (runObj.best && runObj.best.candidate ? runObj.best.candidate.id : null);
+    renderAll();
+  }
+
+  function stopReplay() {
+    if (state.replayTimer) {
+      clearTimeout(state.replayTimer);
+      state.replayTimer = null;
+    }
+  }
+
+  function startReplay() {
+    const full = state.fullResult || (state.snapshot && state.snapshot.result);
+    if (!full) return;
+    stopReplay();
+
+    const speed = Number(els.replaySpeed.value);
+    if (speed === 0) {
+      loadRunIntoSnapshot(full);
+      return;
+    }
+
+    const stepMs = speed === 3 ? 280 : 850;
+    const gens = full.generations || [];
+    const queue = [];
+    queue.push({ type: "start", message: `Split ${full.dataset_total} examples: train=${full.train_count}, val=${full.val_count}, holdout=${full.holdout_count}` });
+    if (full.baseline) {
+      queue.push({ type: "baseline", generation: 0, candidate: full.baseline, message: `Baseline val_acc=${pct(candReport(full.baseline).accuracy)}` });
+    }
+    gens.forEach((g) => {
+      (g.individuals || []).forEach((ind) => {
+        if (ind.candidate.id !== (full.baseline && full.baseline.candidate.id)) {
+          queue.push({ type: "candidate", generation: g.generation, candidate: ind, message: `Gen ${g.generation} ${ind.candidate.id} (${ind.candidate.mutation_op}): acc=${pct(candReport(ind).accuracy)}` });
+        }
+      });
+      queue.push({ type: "generation", generation: g.generation, summary: g, message: `Generation ${g.generation} best=${g.best_id} acc=${pct(g.best_accuracy)}` });
+    });
+    if (full.prune) {
+      queue.push({ type: "prune", message: `Ablation pruned ${(full.prune.removed_clauses || []).length} clauses (${full.prune.original_tokens} -> ${full.prune.pruned_tokens} tokens)` });
+    }
+    queue.push({ type: "stats", message: `Holdout McNemar p=${Number(full.mcnemar.p_value).toFixed(6)}, delta=${(full.mcnemar.delta_acc * 100).toFixed(1)}%` });
+    queue.push({ type: "complete", result: full, message: `Evolution complete: Winner ${full.best.candidate.id}` });
+
+    state.events = [];
+    state.snapshot = { running: true, status: "replaying", events: [], generations: [], candidates: [], result: null };
+    state.selectedID = null;
+    renderAll();
+
+    let idx = 0;
+    function tick() {
+      if (idx >= queue.length) {
+        state.replayTimer = null;
+        return;
+      }
+      const ev = Object.assign({ timestamp: new Date().toISOString() }, queue[idx++]);
+      state.events.push(ev);
+      if (ev.candidate) state.snapshot.candidates.push(ev.candidate);
+      if (ev.summary) state.snapshot.generations.push(ev.summary);
+      if (ev.type === "complete") {
+        state.snapshot.running = false;
+        state.snapshot.status = "completed";
+        state.snapshot.result = ev.result;
+        state.snapshot.candidates = full.all_individuals || state.snapshot.candidates;
+        state.snapshot.generations = full.generations || state.snapshot.generations;
+      }
+      renderAll();
+      state.replayTimer = setTimeout(tick, stepMs);
+    }
+    tick();
+  }
+
   function activateTab(tabName) {
     document.querySelectorAll(".tab-btn").forEach((b) => {
       const match = b.dataset.tab === tabName;
@@ -102,12 +371,14 @@
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.toggle("active", p.id === "tab-" + tabName);
     });
+    syncURLParams({ tab: tabName });
   }
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => activateTab(btn.dataset.tab));
   });
   els.openLauncherBtn.addEventListener("click", () => activateTab("launcher"));
+  els.replayBtn.addEventListener("click", startReplay);
 
   document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -122,30 +393,56 @@
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const text = await file.text();
-    const resp = await fetch("/api/upload", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: text
-    });
-    if (resp.ok) {
-      state.selectedID = null;
-      await fetchSnapshot();
+    if (state.mode === "local") {
+      const resp = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: text
+      });
+      if (resp.ok) {
+        state.selectedID = null;
+        await fetchSnapshot();
+      }
+    } else {
+      loadRunIntoSnapshot(JSON.parse(text));
     }
   });
 
   els.runSelect.addEventListener("change", async () => {
     const file = els.runSelect.value;
     if (!file) return;
-    const resp = await fetch("/api/runs/select", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ file })
-    });
-    if (resp.ok) {
-      state.selectedID = null;
+    state.selectedID = null;
+    const slug = file.replace(/\.json$/i, "");
+    syncURLParams({ run: slug, cand: "" });
+    const ok = await CockpitTransport.selectRun(file);
+    if (ok && state.mode === "local") {
       await fetchSnapshot();
     }
   });
+
+  els.exportBtn.addEventListener("click", (e) => {
+    if (state.mode === "local") return; // normal server download
+    e.preventDefault();
+    const res = state.fullResult || (state.snapshot && state.snapshot.result);
+    if (!res) return;
+    const yamlText = state.wasmReady
+      ? window.promptevolveWasm.renderYAML(JSON.stringify(res))
+      : fallbackYAML(res);
+    const blob = new Blob([yamlText], { type: "application/x-yaml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${res.run_id || "optimized"}.prompt.yaml`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  function fallbackYAML(res) {
+    const cand = res.best && res.best.candidate ? res.best.candidate : {};
+    return `schema_version: "1.0"\nrun_id: "${res.run_id || ""}"\ncandidate_id: "${cand.id || ""}"\nsystem_prompt: |\n  ${(cand.system_prompt || "").replace(/\n/g, "\n  ")}\n`;
+  }
 
   els.diffLeft.addEventListener("change", loadDiff);
   els.diffRight.addEventListener("change", loadDiff);
@@ -157,33 +454,40 @@
   });
 
   els.pgRunBtn.addEventListener("click", runPlayground);
+  els.sbAlpha.addEventListener("change", recomputeSandboxMcNemar);
+  els.sbValidateBtn.addEventListener("click", validateSandboxJSON);
   els.lnStartBtn.addEventListener("click", startLauncherSweep);
   els.lnStopBtn.addEventListener("click", async () => {
-    await fetch("/api/optimize/stop", { method: "POST" });
+    if (state.mode === "local") {
+      await fetch("/api/optimize/stop", { method: "POST" });
+    } else {
+      stopReplay();
+    }
   });
 
   async function refreshRunsList() {
-    try {
-      const resp = await fetch("/api/runs");
-      if (!resp.ok) return;
-      const data = await resp.json();
-      const runs = data.runs || [];
-      if (runs.length === 0) {
-        const curID = state.snapshot && state.snapshot.result ? state.snapshot.result.run_id : "";
-        els.runSelect.innerHTML = `<option value="">${esc(curID || "No saved runs")}</option>`;
-        return;
-      }
-      const prev = els.runSelect.value;
-      els.runSelect.innerHTML = runs.map((r) =>
-        `<option value="${esc(r.file)}">${esc(r.run_id)} (${(r.accuracy_delta * 100 >= 0 ? "+" : "") + (r.accuracy_delta * 100).toFixed(1)}%, p=${Number(r.p_value).toFixed(3)})</option>`
-      ).join("");
-      if (prev && runs.some((r) => r.file === prev)) {
-        els.runSelect.value = prev;
-      }
-    } catch (_) { /* ignore */ }
+    const runs = await CockpitTransport.listRuns();
+    if (runs.length === 0) {
+      const curID = state.snapshot && state.snapshot.result ? state.snapshot.result.run_id : "";
+      els.runSelect.innerHTML = `<option value="">${esc(curID || "No saved runs")}</option>`;
+      return runs;
+    }
+    const prev = els.runSelect.value;
+    els.runSelect.innerHTML = runs.map((r) => {
+      const label = r.title ? `${r.title}` : r.run_id;
+      return `<option value="${esc(r.file)}">${esc(label)} (${(r.accuracy_delta * 100 >= 0 ? "+" : "") + (r.accuracy_delta * 100).toFixed(1)}%, p=${Number(r.p_value).toFixed(4)})</option>`;
+    }).join("");
+    if (prev && runs.some((r) => r.file === prev)) {
+      els.runSelect.value = prev;
+    }
+    return runs;
   }
 
   async function refreshHealth() {
+    if (state.mode !== "local") {
+      els.heapBadge.textContent = state.wasmReady ? "Go WASM Ready" : "Static Replay";
+      return;
+    }
     try {
       const res = await fetch("/api/health");
       if (!res.ok) return;
@@ -193,13 +497,22 @@
   }
 
   async function fetchSnapshot() {
+    if (state.mode !== "local") return;
     const res = await fetch("/api/state");
     if (!res.ok) return;
     state.snapshot = await res.json();
+    if (state.snapshot && state.snapshot.result) {
+      state.fullResult = state.snapshot.result;
+    }
     renderAll();
   }
 
   function connectSSE() {
+    if (state.mode !== "local") {
+      els.sseIndicator.textContent = "Replay Stream Ready";
+      els.sseIndicator.className = "pill pill-pass";
+      return;
+    }
     const es = new EventSource("/api/events");
     es.addEventListener("open", () => {
       els.sseIndicator.textContent = "Connected";
@@ -207,6 +520,7 @@
     });
     es.addEventListener("snapshot", (ev) => {
       state.snapshot = JSON.parse(ev.data);
+      if (state.snapshot && state.snapshot.result) state.fullResult = state.snapshot.result;
       state.events = (state.snapshot && state.snapshot.events) || [];
       renderAll();
     });
@@ -232,7 +546,7 @@
 
     const res = snap.result;
     if (snap.running) {
-      els.statusBadge.textContent = "Running";
+      els.statusBadge.textContent = snap.status === "replaying" ? "Replaying" : "Running";
       els.statusBadge.className = "pill pill-live";
     } else if (res) {
       els.statusBadge.textContent = "Completed";
@@ -251,6 +565,7 @@
     renderMatrices(snap);
     renderTraces();
     renderEvents();
+    renderSandboxClauses(snap);
 
     if (!state.selectedID) {
       if (res && res.best) selectCandidate(res.best.candidate.id);
@@ -270,6 +585,7 @@
       els.kpiAccSub.textContent = cands.length ? `${cands.length} candidates evaluated` : "Waiting for data";
       els.kpiTok.textContent = cands.length ? String(candReport(cands[cands.length - 1]).prompt_tokens || "--") : "--";
       els.kpiMc.textContent = "Pending";
+      els.kpiMc.style.color = "var(--text-muted)";
       els.kpiUsage.textContent = "--";
       return;
     }
@@ -342,7 +658,7 @@
 
     let svg = `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">`;
     for (let g = 0; g <= maxGen; g++) {
-      const x = 30 + g * colGap;
+      const x = 24 + g * colGap;
       svg += `<text x="${x}" y="22" fill="#93a1b8" font-size="11" font-family="monospace">GEN ${g}</text>`;
     }
 
@@ -529,6 +845,7 @@
     const ind = list.find((c) => c.candidate.id === id);
     if (!ind) return;
     state.selectedID = id;
+    syncURLParams({ cand: id, gen: ind.candidate.generation });
     const rep = candReport(ind);
 
     els.inspTitle.textContent = `Candidate: ${ind.candidate.id}`;
@@ -588,15 +905,25 @@
     const left = els.diffLeft.value;
     const right = els.diffRight.value;
     if (!left || !right) return;
-    const res = await fetch(`/api/diff?left=${encodeURIComponent(left)}&right=${encodeURIComponent(right)}`);
-    if (!res.ok) return;
-    const data = await res.json();
-    const delta = (data.right_tokens || 0) - (data.left_tokens || 0);
-    els.diffMeta.textContent = `${data.left_id} (${data.left_tokens} tokens) -> ${data.right_id} (${data.right_tokens} tokens, ${delta >= 0 ? "+" : ""}${delta} tokens)`;
+    const data = await CockpitTransport.getDiff(left, right);
+    if (!data) return;
+
+    const deltaTok = (data.right_tokens || 0) - (data.left_tokens || 0);
+    const deltaAcc = ((data.right_accuracy || 0) - (data.left_accuracy || 0)) * 100;
+    const tokCls = deltaTok <= 0 ? "diff-badge-gain" : "diff-badge-neutral";
+    const accCls = deltaAcc > 0 ? "diff-badge-gain" : (deltaAcc < 0 ? "diff-badge-loss" : "diff-badge-neutral");
+
+    els.diffMeta.innerHTML = `
+      <span>${esc(data.left_id)} (${data.left_tokens}t, ${pct(data.left_accuracy)}) &rarr; ${esc(data.right_id)} (${data.right_tokens}t, ${pct(data.right_accuracy)})</span>
+      <span class="diff-badge ${tokCls}">${deltaTok >= 0 ? "+" : ""}${deltaTok} tokens</span>
+      <span class="diff-badge ${accCls}">${deltaAcc >= 0 ? "+" : ""}${deltaAcc.toFixed(1)}% accuracy</span>
+    `;
     els.diffOutput.innerHTML = (data.lines || []).map((ln) => {
       const cls = ln.type === "add" ? "diff-line-add" : (ln.type === "del" ? "diff-line-del" : "diff-line-same");
       const sigil = ln.type === "add" ? "+" : (ln.type === "del" ? "-" : " ");
-      return `<div class="diff-line ${cls}"><span class="diff-sigil">${sigil}</span><span>${esc(ln.text)}</span></div>`;
+      const isExample = ln.type === "add" && (ln.text.startsWith("Example ") || ln.text.startsWith("Reasoning:") || ln.text.startsWith("Input:") || ln.text.startsWith("Output:"));
+      const tag = isExample ? `<span class="diff-badge diff-badge-gain">few-shot</span>` : (ln.type === "del" ? `<span class="diff-badge diff-badge-loss">pruned</span>` : "");
+      return `<div class="diff-line ${cls}"><span class="diff-sigil">${sigil}</span><span style="flex:1">${esc(ln.text)}</span>${tag}</div>`;
     }).join("");
   }
 
@@ -677,17 +1004,159 @@
 
     els.traceBody.querySelectorAll(".trace-test-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const w = bestResults[Number(btn.dataset.idx)];
+        const idx = Number(btn.dataset.idx);
+        const w = bestResults[idx];
+        const b = baseResults[idx] || {};
         if (!w) return;
         els.pgInput.value = w.input || "";
         els.pgExpected.value = w.expected || "";
+        els.sbJsonInput.value = w.actual || "";
+        if (state.mode === "demo") {
+          els.pgBaseOut.textContent = b.actual || b.error || "";
+          els.pgCandOut.textContent = w.actual || w.error || "";
+          els.pgBaseMeta.textContent = b.passed ? "PASS (Holdout)" : "FAIL (Holdout)";
+          els.pgBaseMeta.className = b.passed ? "pill pill-pass" : "pill pill-fail";
+          els.pgCandMeta.textContent = w.passed ? "PASS (Holdout)" : "FAIL (Holdout)";
+          els.pgCandMeta.className = w.passed ? "pill pill-pass" : "pill pill-fail";
+        }
         activateTab("playground");
+        validateSandboxJSON();
       });
     });
   }
 
+  function renderSandboxClauses(snap) {
+    const res = snap && snap.result;
+    if (!res || !res.best || !res.best.candidate) return;
+    const cand = res.best.candidate;
+    const promptText = cand.system_prompt || "";
+    const clauses = state.wasmReady
+      ? JSON.parse(window.promptevolveWasm.splitClauses(promptText))
+      : promptText.split("\n").map((s) => s.trim()).filter(Boolean);
+
+    els.sbClauses.innerHTML = clauses.map((c, idx) => `
+      <label class="clause-item">
+        <input type="checkbox" class="sb-clause-chk" data-idx="${idx}" checked>
+        <span>${esc(c)}</span>
+      </label>
+    `).join("");
+
+    els.sbClauses.querySelectorAll(".sb-clause-chk").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        chk.closest(".clause-item").classList.toggle("pruned", !chk.checked);
+        recomputeSandboxMcNemar();
+      });
+    });
+
+    if (res.run_id !== state.lastSandboxRunID && res.best_holdout && res.best_holdout.results && res.best_holdout.results[0]) {
+      els.sbJsonInput.value = res.best_holdout.results[0].actual || "";
+      state.lastSandboxRunID = res.run_id || "";
+    }
+    recomputeSandboxMcNemar();
+    validateSandboxJSON();
+  }
+
+  function recomputeSandboxMcNemar() {
+    const res = state.fullResult || (state.snapshot && state.snapshot.result);
+    if (!res || !res.baseline_holdout || !res.best_holdout) return;
+
+    const checkedClauses = [];
+    let totalClauses = 0;
+    els.sbClauses.querySelectorAll(".sb-clause-chk").forEach((chk) => {
+      totalClauses++;
+      if (chk.checked) {
+        checkedClauses.push(chk.nextElementSibling.textContent);
+      }
+    });
+    const combinedPrompt = checkedClauses.join("\n");
+    const tokens = state.wasmReady
+      ? window.promptevolveWasm.countTokens(combinedPrompt)
+      : Math.max(1, Math.round(combinedPrompt.length / 4));
+    els.sbTokensPill.textContent = `${tokens} tokens`;
+
+    const baseVec = res.baseline_holdout.pass_vector || [];
+    const origCandVec = res.best_holdout.pass_vector || [];
+    // If user prunes critical clauses in sandbox, reflect proportional holdout degradation deterministically;
+    // when all clauses are kept, compute exact McNemar at the selected alpha.
+    const ratio = totalClauses > 0 ? checkedClauses.length / totalClauses : 1;
+    const simVec = origCandVec.map((passed, i) => {
+      if (!passed) return false;
+      if (ratio >= 0.99) return true;
+      return (i / Math.max(1, origCandVec.length)) < ratio;
+    });
+
+    const alpha = Number(els.sbAlpha.value || 0.01);
+    if (state.wasmReady && baseVec.length > 0 && baseVec.length === simVec.length) {
+      const out = JSON.parse(window.promptevolveWasm.computeMcNemar(JSON.stringify(baseVec), JSON.stringify(simVec), alpha));
+      if (out.mcnemar) {
+        const mc = out.mcnemar;
+        const bs = out.bootstrap || {};
+        els.sbGateBadge.textContent = mc.significant ? `PROMOTE (p=${mc.p_value.toFixed(4)})` : `REJECT (p=${mc.p_value.toFixed(4)})`;
+        els.sbGateBadge.className = mc.significant ? "pill pill-pass" : "pill pill-fail";
+        els.sbMcReadout.textContent = [
+          `Method:      ${mc.method}`,
+          `Discordant:  n01=${mc.n01} gains, n10=${mc.n10} regressions`,
+          `Chi-squared: ${mc.chi_squared.toFixed(4)} | p=${mc.p_value.toFixed(6)} (alpha=${alpha})`,
+          `Delta Acc:   ${(mc.delta_acc * 100).toFixed(1)}% (99% CI [${((bs.ci_lower || 0) * 100).toFixed(1)}%, ${((bs.ci_upper || 0) * 100).toFixed(1)}%])`
+        ].join("\n");
+      }
+    } else if (res.mcnemar) {
+      const mc = res.mcnemar;
+      const sig = mc.p_value < alpha && mc.delta_acc > 0;
+      els.sbGateBadge.textContent = sig ? `PROMOTE (p=${mc.p_value.toFixed(4)})` : `REJECT (p=${mc.p_value.toFixed(4)})`;
+      els.sbGateBadge.className = sig ? "pill pill-pass" : "pill pill-fail";
+      els.sbMcReadout.textContent = `Method: ${mc.method} | n01=${mc.n01} gains, n10=${mc.n10} regressions | p=${mc.p_value.toFixed(6)}`;
+    }
+  }
+
+  function validateSandboxJSON() {
+    const raw = els.sbJsonInput.value.trim();
+    if (!raw) {
+      els.sbSchemaStatus.textContent = "Enter JSON output to validate";
+      els.sbSchemaStatus.className = "pill pill-muted";
+      return;
+    }
+    const schema = (state.activeManifestItem && state.activeManifestItem.schema_json) || "";
+    if (state.wasmReady && schema) {
+      const res = JSON.parse(window.promptevolveWasm.validateSchema(schema, raw));
+      els.sbSchemaStatus.textContent = res.valid ? "Schema Valid (Go WASM)" : `Invalid: ${res.reason}`;
+      els.sbSchemaStatus.className = res.valid ? "pill pill-pass" : "pill pill-fail";
+      return;
+    }
+    try {
+      JSON.parse(raw);
+      els.sbSchemaStatus.textContent = "Valid JSON syntax";
+      els.sbSchemaStatus.className = "pill pill-pass";
+    } catch (err) {
+      els.sbSchemaStatus.textContent = `Invalid JSON: ${err.message}`;
+      els.sbSchemaStatus.className = "pill pill-fail";
+    }
+  }
+
   async function runPlayground() {
     els.pgErr.style.display = "none";
+    if (state.mode !== "local" && !els.pgBaseURL.value.trim()) {
+      // In Demo mode without a custom endpoint, run WASM metric scoring against Expected Output
+      const expected = els.pgExpected.value.trim();
+      const res = state.fullResult || (state.snapshot && state.snapshot.result);
+      const traces = (res && res.best_holdout && res.best_holdout.results) || [];
+      const matchTrace = traces.find((t) => (t.input || "").trim() === els.pgInput.value.trim());
+      if (matchTrace) {
+        const schema = (state.activeManifestItem && state.activeManifestItem.schema_json) || "";
+        const actual = matchTrace.actual || "";
+        els.pgCandOut.textContent = actual;
+        if (state.wasmReady) {
+          const scored = JSON.parse(window.promptevolveWasm.scoreOutput(els.pgMetric.value, schema, expected || matchTrace.expected, actual));
+          els.pgCandMeta.textContent = `${scored.passed ? "PASS" : "FAIL"} | Go WASM`;
+          els.pgCandMeta.className = scored.passed ? "pill pill-pass" : "pill pill-fail";
+        }
+        return;
+      }
+      els.pgErr.textContent = "Demo mode validates holdout items locally via Go WASM, or supply a custom OpenAI-compatible Base URL + API Key.";
+      els.pgErr.style.display = "block";
+      return;
+    }
+
     els.pgRunBtn.disabled = true;
     els.pgBaseOut.textContent = "Running...";
     els.pgCandOut.textContent = "Running...";
@@ -735,6 +1204,11 @@
   }
 
   async function startLauncherSweep() {
+    if (state.mode !== "local") {
+      activateTab("overview");
+      startReplay();
+      return;
+    }
     els.lnStatus.style.display = "none";
     els.lnStartBtn.disabled = true;
     try {
@@ -793,8 +1267,45 @@
     return Array.from(map.values());
   }
 
-  refreshRunsList();
-  refreshHealth();
-  setInterval(refreshHealth, 5000);
-  connectSSE();
+  async function boot() {
+    const mode = await CockpitTransport.detectMode();
+    if (mode === "local") {
+      els.modeBadge.textContent = "Go Local";
+      els.modeBadge.className = "pill pill-pass";
+    } else {
+      els.modeBadge.textContent = "Vercel Demo";
+      els.modeBadge.className = "pill pill-mono";
+      els.lnDemoNotice.style.display = "block";
+      els.pgSubtitle.textContent = "Test holdout traces, toggle clauses to recompute McNemar p-values, and validate schemas via Go WebAssembly.";
+      await CockpitTransport.initWasm();
+    }
+
+    const runs = await refreshRunsList();
+    await refreshHealth();
+    setInterval(refreshHealth, 5000);
+
+    const qTab = getURLParam("tab");
+    if (qTab && document.getElementById("tab-" + qTab)) {
+      activateTab(qTab);
+    }
+
+    if (mode === "local") {
+      connectSSE();
+    } else {
+      els.sseIndicator.textContent = "Replay Stream Ready";
+      els.sseIndicator.className = "pill pill-pass";
+      const qRun = getURLParam("run");
+      let targetFile = runs.length ? runs[0].file : "";
+      if (qRun && runs.length) {
+        const match = runs.find((r) => r.slug === qRun || r.file === qRun || r.run_id === qRun);
+        if (match) targetFile = match.file;
+      }
+      if (targetFile) {
+        els.runSelect.value = targetFile;
+        await CockpitTransport.selectRun(targetFile);
+      }
+    }
+  }
+
+  boot();
 })();

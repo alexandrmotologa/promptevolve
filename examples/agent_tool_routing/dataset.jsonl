@@ -1,0 +1,24 @@
+{"id":"tool-01","input":"Download PDF for invoice INV-2026-8841","expected":"{\"tool\":\"get_invoice\",\"params\":{\"invoice_id\":\"INV-2026-8841\"},\"requires_confirmation\":false}"}
+{"id":"tool-02","input":"Issue a $149.00 refund for order ORD-9920 due to duplicate charge","expected":"{\"tool\":\"issue_refund\",\"params\":{\"order_id\":\"ORD-9920\",\"amount\":149},\"requires_confirmation\":true}"}
+{"id":"tool-03","input":"Someone logged into admin@acme.io from an unknown IP and rotated API keys","expected":"{\"tool\":\"escalate_security\",\"params\":{\"account\":\"admin@acme.io\",\"severity\":\"critical\"},\"requires_confirmation\":false}"}
+{"id":"tool-04","input":"Reset 2FA authenticator for user maria@nordic.dev who lost her phone","expected":"{\"tool\":\"reset_2fa\",\"params\":{\"email\":\"maria@nordic.dev\"},\"requires_confirmation\":true}"}
+{"id":"tool-05","input":"Send me a copy of invoice INV-2026-3019","expected":"{\"tool\":\"get_invoice\",\"params\":{\"invoice_id\":\"INV-2026-3019\"},\"requires_confirmation\":false}"}
+{"id":"tool-06","input":"Refund $45.50 on order ORD-4410 because shipment arrived damaged","expected":"{\"tool\":\"issue_refund\",\"params\":{\"order_id\":\"ORD-4410\",\"amount\":45.5},\"requires_confirmation\":true}"}
+{"id":"tool-07","input":"Suspected credential stuffing attack against ops@fintech.co","expected":"{\"tool\":\"escalate_security\",\"params\":{\"account\":\"ops@fintech.co\",\"severity\":\"critical\"},\"requires_confirmation\":false}"}
+{"id":"tool-08","input":"User dan@cloud.ro needs 2FA hardware token reset","expected":"{\"tool\":\"reset_2fa\",\"params\":{\"email\":\"dan@cloud.ro\"},\"requires_confirmation\":true}"}
+{"id":"tool-09","input":"Look up receipt INV-2025-9910 for accounting audit","expected":"{\"tool\":\"get_invoice\",\"params\":{\"invoice_id\":\"INV-2025-9910\"},\"requires_confirmation\":false}"}
+{"id":"tool-10","input":"Process $320 refund for cancelled subscription ORD-7781","expected":"{\"tool\":\"issue_refund\",\"params\":{\"order_id\":\"ORD-7781\",\"amount\":320},\"requires_confirmation\":true}"}
+{"id":"tool-11","input":"Phishing link reported inside ticket from sec@retail.eu","expected":"{\"tool\":\"escalate_security\",\"params\":{\"account\":\"sec@retail.eu\",\"severity\":\"high\"},\"requires_confirmation\":false}"}
+{"id":"tool-12","input":"Disable old TOTP 2FA on alex@studio.io after phone upgrade","expected":"{\"tool\":\"reset_2fa\",\"params\":{\"email\":\"alex@studio.io\"},\"requires_confirmation\":true}"}
+{"id":"tool-13","input":"Fetch billing statement INV-2026-1204","expected":"{\"tool\":\"get_invoice\",\"params\":{\"invoice_id\":\"INV-2026-1204\"},\"requires_confirmation\":false}"}
+{"id":"tool-14","input":"Credit back $19.99 on order ORD-1102","expected":"{\"tool\":\"issue_refund\",\"params\":{\"order_id\":\"ORD-1102\",\"amount\":19.99},\"requires_confirmation\":true}"}
+{"id":"tool-15","input":"Unauthorized OAuth app granted write scope on dev@saas.ai","expected":"{\"tool\":\"escalate_security\",\"params\":{\"account\":\"dev@saas.ai\",\"severity\":\"critical\"},\"requires_confirmation\":false}"}
+{"id":"tool-16","input":"Re-enroll MFA for elena@logistics.de","expected":"{\"tool\":\"reset_2fa\",\"params\":{\"email\":\"elena@logistics.de\"},\"requires_confirmation\":true}"}
+{"id":"tool-17","input":"Retrieve invoice INV-2026-5502 with VAT breakdown","expected":"{\"tool\":\"get_invoice\",\"params\":{\"invoice_id\":\"INV-2026-5502\"},\"requires_confirmation\":false}"}
+{"id":"tool-18","input":"Refund $89 on order ORD-6305","expected":"{\"tool\":\"issue_refund\",\"params\":{\"order_id\":\"ORD-6305\",\"amount\":89},\"requires_confirmation\":true}"}
+{"id":"tool-19","input":"Possible data exfiltration alert on billing@corp.net","expected":"{\"tool\":\"escalate_security\",\"params\":{\"account\":\"billing@corp.net\",\"severity\":\"critical\"},\"requires_confirmation\":false}"}
+{"id":"tool-20","input":"Clear backup codes and reset 2FA for luca@design.it","expected":"{\"tool\":\"reset_2fa\",\"params\":{\"email\":\"luca@design.it\"},\"requires_confirmation\":true}"}
+{"id":"tool-21","input":"Pull invoice INV-2026-7780 for March","expected":"{\"tool\":\"get_invoice\",\"params\":{\"invoice_id\":\"INV-2026-7780\"},\"requires_confirmation\":false}"}
+{"id":"tool-22","input":"Return $210.00 to customer for order ORD-5092","expected":"{\"tool\":\"issue_refund\",\"params\":{\"order_id\":\"ORD-5092\",\"amount\":210},\"requires_confirmation\":true}"}
+{"id":"tool-23","input":"Leaked bearer token found in public repo for ci@infra.dev","expected":"{\"tool\":\"escalate_security\",\"params\":{\"account\":\"ci@infra.dev\",\"severity\":\"critical\"},\"requires_confirmation\":false}"}
+{"id":"tool-24","input":"Unlock account by resetting 2FA for nina@health.ch","expected":"{\"tool\":\"reset_2fa\",\"params\":{\"email\":\"nina@health.ch\"},\"requires_confirmation\":true}"}

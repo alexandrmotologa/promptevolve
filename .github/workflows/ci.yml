@@ -26,3 +26,15 @@ jobs:
 
       - name: Build Binary
         run: go build -ldflags="-s -w" -o promptevolve ./cmd/promptevolve
+
+      - name: Verify Export Demo & WASM Bundle
+        run: |
+          ./promptevolve export-demo --out /tmp/dist-demo --runs-dir ./demo_runs --examples-dir ./examples
+          test -f /tmp/dist-demo/index.html
+          test -f /tmp/dist-demo/app.js
+          test -f /tmp/dist-demo/promptevolve.wasm
+          test -f /tmp/dist-demo/wasm_exec.js
+          python3 -m json.tool /tmp/dist-demo/demo_runs/manifest.json > /dev/null
+          python3 -m json.tool /tmp/dist-demo/demo_runs/ticket_triage.json > /dev/null
+          python3 -m json.tool /tmp/dist-demo/demo_runs/invoice_extraction.json > /dev/null
+          python3 -m json.tool /tmp/dist-demo/demo_runs/agent_tool_routing.json > /dev/null

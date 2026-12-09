@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "required": ["tool", "params", "requires_confirmation"],
+  "additionalProperties": false,
+  "properties": {
+    "tool": {
+      "type": "string",
+      "enum": ["get_invoice", "issue_refund", "escalate_security", "reset_2fa"]
+    },
+    "params": {
+      "type": "object"
+    },
+    "requires_confirmation": {
+      "type": "boolean"
+    }
+  }
+}

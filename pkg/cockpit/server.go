@@ -23,10 +23,16 @@ import (
 	"github.com/alexandrmotologa/promptevolve/pkg/github"
 	"github.com/alexandrmotologa/promptevolve/pkg/llm"
 	"github.com/alexandrmotologa/promptevolve/pkg/store"
+	"github.com/alexandrmotologa/promptevolve/pkg/tokenizer"
 )
 
 //go:embed web/*
 var webFS embed.FS
+
+// WebFS returns the embedded static cockpit frontend assets.
+func WebFS() (fs.FS, error) {
+	return fs.Sub(webFS, "web")
+}
 
 // Server serves the embedded promptevolve web cockpit and live SSE API.
 type Server struct {
@@ -529,12 +535,6 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// DiffLine represents one line in a computed LCS diff.
-type DiffLine struct {
-	Type string `json:"type"` // "same", "add", "del"
-	Text string `json:"text"`
-}
-
 func (s *Server) handleDiff(w http.ResponseWriter, r *http.Request) {
 	snap := s.hub.Snapshot()
 	leftID := r.URL.Query().Get("left")
@@ -562,58 +562,23 @@ func (s *Server) handleDiff(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	lines := computeLineDiff(leftInd.Candidate.Render(), rightInd.Candidate.Render())
+	lines := tokenizer.ComputeLineDiff(leftInd.Candidate.Render(), rightInd.Candidate.Render())
 	writeJSON(w, http.StatusOK, map[string]any{
-		"left_id":      leftID,
-		"right_id":     rightID,
-		"left_tokens":  leftInd.Candidate.TokenCount(),
-		"right_tokens": rightInd.Candidate.TokenCount(),
-		"lines":        lines,
+		"left_id":        leftID,
+		"right_id":       rightID,
+		"left_tokens":    leftInd.Candidate.TokenCount(),
+		"right_tokens":   rightInd.Candidate.TokenCount(),
+		"left_accuracy":  primaryAccuracy(leftInd),
+		"right_accuracy": primaryAccuracy(rightInd),
+		"lines":          lines,
 	})
 }
 
-func computeLineDiff(a, b string) []DiffLine {
-	la := strings.Split(strings.ReplaceAll(a, "\r\n", "\n"), "\n")
-	lb := strings.Split(strings.ReplaceAll(b, "\r\n", "\n"), "\n")
-	m, n := len(la), len(lb)
-	dp := make([][]int, m+1)
-	for i := range dp {
-		dp[i] = make([]int, n+1)
+func primaryAccuracy(ind evolve.Individual) float64 {
+	if ind.ValReport.Total > 0 {
+		return ind.ValReport.Accuracy
 	}
-	for i := m - 1; i >= 0; i-- {
-		for j := n - 1; j >= 0; j-- {
-			if la[i] == lb[j] {
-				dp[i][j] = dp[i+1][j+1] + 1
-			} else if dp[i+1][j] >= dp[i][j+1] {
-				dp[i][j] = dp[i+1][j]
-			} else {
-				dp[i][j] = dp[i][j+1]
-			}
-		}
-	}
-
-	var out []DiffLine
-	i, j := 0, 0
-	for i < m && j < n {
-		if la[i] == lb[j] {
-			out = append(out, DiffLine{Type: "same", Text: la[i]})
-			i++
-			j++
-		} else if dp[i+1][j] >= dp[i][j+1] {
-			out = append(out, DiffLine{Type: "del", Text: la[i]})
-			i++
-		} else {
-			out = append(out, DiffLine{Type: "add", Text: lb[j]})
-			j++
-		}
-	}
-	for ; i < m; i++ {
-		out = append(out, DiffLine{Type: "del", Text: la[i]})
-	}
-	for ; j < n; j++ {
-		out = append(out, DiffLine{Type: "add", Text: lb[j]})
-	}
-	return out
+	return ind.TrainReport.Accuracy
 }
 
 func parseJSONLString(raw string) ([]evaluator.Example, error) {
