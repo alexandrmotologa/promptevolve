@@ -16,6 +16,14 @@
   <img src="https://img.shields.io/badge/License-MIT-slate" alt="MIT License" />
 </p>
 
+<p align="center">
+  <a href="https://promptevolve.vercel.app"><img src="https://img.shields.io/badge/Live%20Prompt%20Evolution%20Cockpit%20(No%20Install)-Open%20Sandbox-10B981?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Prompt Evolution Cockpit (No Install)" /></a>
+</p>
+
+<p align="center">
+  Try pre-compiled multi-generation runs (<code>ticket_triage</code>, <code>invoice_extraction</code>, <code>agent_tool_routing</code>), replay mutations live, toggle prompt clauses with Go WebAssembly McNemar re-gating, and export compiled YAML directly at <a href="https://promptevolve.vercel.app">https://promptevolve.vercel.app</a>.
+</p>
+
 `promptevolve` treats system prompts like compiled code. Given a baseline prompt, a JSONL validation dataset, and an evaluation metric, it runs a concurrent genetic optimization loop that refines instructions, bootstraps verified few-shot examples from clustered failures, strips redundant clauses, gates promotion with McNemar's paired statistical test (`p < 0.01`), and opens a GitHub Pull Request with the compiled YAML prompt and confusion matrix.
 
 ## Demo
@@ -82,6 +90,20 @@ export OPENAI_API_KEY="sk-..."
 ```
 
 Open `http://localhost:8282` to inspect the phylogeny tree, launch new runs, or test prompts live side-by-side in the Playground.
+
+## Enterprise presets and static WASM demo
+
+Three example benchmarks are included under `examples/`:
+
+- `examples/ticket_triage/`: customer support classification and priority routing.
+- `examples/invoice_extraction/`: messy vendor invoice OCR text mapped to a strict accounting JSON Schema.
+- `examples/agent_tool_routing/`: multi-tool dispatch (`get_invoice`, `issue_refund`, `escalate_security`, `reset_2fa`) with parameter extraction and confirmation gating.
+
+Export the self-contained static demo bundle (including the Go WebAssembly module compiled from `cmd/wasm`) with:
+
+```bash
+promptevolve export-demo --out ./dist-demo --runs-dir ./demo_runs
+```
 
 ## Documentation
 
